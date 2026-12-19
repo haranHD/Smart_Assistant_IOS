@@ -1,0 +1,70 @@
+env: load .env
+env: export EXPO_PUBLIC_APP_ENV
+React Compiler enabled
+Expo Autolinking module resolution enabled
+Starting Metro Bundler
+
+| (node:10708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+iOS Bundled 41395ms node_modules\.pnpm\expo-router@58.1.1_9d8878aaa187d3604b07b4c13467c05f\node_modules\expo-router\entry.js (4284 modules)
+Static rendering is enabled. Learn more: https://docs.expo.dev/router/web/static-rendering/
+| (node:10708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+| (node:10708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+| (node:10708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+| (node:10708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+| (node:10708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+Web Bundled 115622ms node_modules\.pnpm\expo-router@58.1.1_9d8878aaa187d3604b07b4c13467c05f\node_modules\expo-router\entry.js (3912 modules)
+λ Bundled 116633ms node_modules\.pnpm\@expo+router-server@58.0.28_da4915d3389bdca13699bf1e53e8b828\node_modules\@expo\router-server\node\render.js (4223 modules)
+
+› ios bundles (1):
+_expo/static/js/ios/entry-7e5130a2f85c23fffabfcfb0d55d26af.hbc (8.5MB)
+
+› web bundles (20):
+_expo/static/js/web/__common-68225886d2106265321816c4ce7a54c9.js (4MB)
+_expo/static/js/web/__expo-metro-runtime-a75cbb0a3bb0b930e7b6db73a09a7b53.js (10KB)
+_expo/static/js/web/_layout-0d8b91889e666ff349be5e21036efc45.js (74KB)
+_expo/static/js/web/_layout-a6b3f9e648657ec4dc3bfdf10bcee43c.js (715KB)
+_expo/static/js/web/+not-found-aa710f4df5f8498081cb187409e94601.js (1.4KB)
+_expo/static/js/web/about-cacc9d2764ae2dfaa851ec593d735bec.js (357B)
+_expo/static/js/web/details-093f20d73e05e7f25ab302fdcc6dc3bb.js (687B)
+_expo/static/js/web/edit-fb89f3ec7e6ce2881fed6fa73049540e.js (366B)
+_expo/static/js/web/entry-72fe94d0e683fff7cf537ac4faa4d764.js (1.1MB)
+_expo/static/js/web/help-c859be309cb55129a5fa5e5ccdbfc66e.js (363B)
+_expo/static/js/web/index-26e12c6f3a994ad87e8a901a1307415d.js (62KB)
+_expo/static/js/web/index-5f77e6280bcd925983cf59b59563b0f9.js (4.5KB)
+_expo/static/js/web/index-71c3db5f2cf35b9627c5f3f93179cd87.js (668B)
+_expo/static/js/web/language-fc1cca34b007f4e27b02858f99cee1f3.js (370B)
+_expo/static/js/web/notifications-9fa2506ebade8dd43540d33b3af8354d.js (2.4KB)
+_expo/static/js/web/privacy-04dd5466d46f23a51eb635ef0e7143fd.js (356B)
+_expo/static/js/web/profile-b9974403444cfa99172c548724070360.js (359B)
+_expo/static/js/web/reminders-6acbc03bb40fc94d672394887ec1f216.js (682B)
+_expo/static/js/web/repetitive-55ea544034159ec08fe420ef699ee6d3.js (696B)
+_expo/static/js/web/tasks-75078bc9191844d4b97af61447f94217.js (359B)
+
+› Static routes (19):
+/ (index) (23KB)
+/details (23KB)
+/_sitemap (19KB)
+/reminders (23KB)
+/+not-found (21KB)
+/repetitive (23KB)
+/(tabs) (23KB)
+/settings/edit (23KB)
+/settings/help (23KB)
+/(tabs)/details (23KB)
+/settings/about (23KB)
+/settings (23KB)
+/settings/tasks (23KB)
+/(tabs)/reminders (23KB)
+/settings/privacy (23KB)
+/settings/profile (23KB)
+/(tabs)/repetitive (23KB)
+/settings/language (23KB)
+/settings/notifications (23KB)
+
+Exported: .expo/audit-check

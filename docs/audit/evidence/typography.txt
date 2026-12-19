@@ -1,0 +1,9 @@
+apps/mobile/src/theme/typography.ts:10 const weight: Record<Face, TextStyle['fontWeight']> = {
+apps/mobile/src/theme/typography.ts:37 Object.entries(metrics).map(([key, [face, fontSize, lineHeight, letterSpacing]]) => [
+apps/mobile/src/theme/typography.ts:40 ...(system ? { fontWeight: weight[face] } : { fontFamily: families[face] }),
+apps/mobile/src/theme/typography.ts:41 fontSize,
+apps/mobile/src/theme/typography.ts:42 lineHeight: tamil ? Math.max(lineHeight, Math.ceil(fontSize * 1.5)) : lineHeight,
+apps/mobile/src/theme/typography.ts:43 letterSpacing: tamil ? 0 : letterSpacing,
+apps/mobile/src/features/profile/Avatar.tsx:35 style={{ fontSize: size * 0.34, lineHeight: size * 0.5 }}
+apps/mobile/app/(tabs)/_layout.tsx:75 const lines = labelWidth < (labelStyle.fontFamily ? 57 : 85) * fontScale ? 2 : 1;
+apps/mobile/app/(tabs)/_layout.tsx:76 const labelHeight = Math.ceil(labelStyle.lineHeight! * fontScale) * lines;

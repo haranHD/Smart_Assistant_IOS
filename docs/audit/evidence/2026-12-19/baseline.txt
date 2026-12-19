@@ -1,0 +1,70 @@
+v26.15.0
+12.29.0
+packages/shared-types typecheck$ tsc -p tsconfig.json --noEmit
+packages/shared-types typecheck: Done
+packages/validation typecheck$ tsc -p tsconfig.json --noEmit
+packages/contracts typecheck$ tsc -p tsconfig.json --noEmit
+packages/contracts typecheck: Done
+packages/validation typecheck: Done
+apps/mobile typecheck$ tsc -p tsconfig.json --noEmit
+apps/api typecheck$ tsc -p tsconfig.json --noEmit
+apps/api typecheck: Done
+apps/mobile typecheck: Done
+typecheck 0
+npm.cmd : npm warn Unknown project config "node-linker". This will stop working in the next major version of npm. See 
+`npm help npmrc` for supported config options.
+At line:2 char:736
++ ... pecheck $LASTEXITCODE" >> $log; npm.cmd run lint >> $log 2>&1; "lint  ...
++                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm warn Unknow...config options.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+npm warn Unknown project config "auto-install-peers". This will stop working in the next major version of npm. See 
+`npm help npmrc` for supported config options.
+npm warn Unknown project config "strict-peer-dependencies". This will stop working in the next major version of npm. 
+See `npm help npmrc` for supported config options.
+
+> smart-note-assistant@0.1.0 lint
+> eslint .
+
+lint 0
+env: load .env
+env: export EXPO_PUBLIC_APP_ENV
+node_modules/.bin/expo.cmd : Dependency validation is unreliable in offline-mode
+At line:2 char:823
++ ... pps/mobile; node_modules/.bin/expo.cmd install --check >> $log 2>&1;  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Dependency vali...in offline-mode:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+The following packages should be updated for best compatibility with the installed expo version:
+  expo-notifications@58.0.11 - expected version: ~58.1.12
+  react-native-svg@15.16.2 - expected version: 15.16.0
+Your project may not work correctly until you install the expected versions of the packages.
+Found outdated dependencies
+dependency 1
+
+> mobile@0.1.0 test
+> vitest run
+
+npm.cmd : (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to 
+become the default in a future major version of Vite:
+At line:2 char:916
++ ... "dependency $LASTEXITCODE" >> $log; npm.cmd test >> $log 2>&1; "mobil ...
++                                         ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((!) Your Vite c...ersion of Vite::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` 
+in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 D:/NavaNala/20260384/Smart_NotePad_IOS/apps/mobile
+
+
+ Test Files  6 passed | 1 skipped (7)
+      Tests  27 passed | 1 skipped (28)
+   Start at  11:42:55
+   Duration  2.28s (import 85%, transform 11%, tests 2%, worker 1%)
+
+mobile 0

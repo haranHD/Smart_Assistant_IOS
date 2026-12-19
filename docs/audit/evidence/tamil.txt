@@ -1,0 +1,75 @@
+interactive proxy ms /settings 1035
+ta-settings {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+அமைப்புகள்
+AD
+Audit Demo
+தனிப்பட்ட சுயவிவரம்
+விருப்பங்கள்
+மொழி
+தமிழ்
+அறிவிப்புகள்
+
+interactive proxy ms /settings/profile 893
+ta-settings-profile {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+சுயவிவரம்
+AD
+Audit Demo
+தனிப்பட்ட சுயவிவரம்
+முழுப் பெயர்
+Audit Demo
+மின்னஞ்சல்
+சேர
+interactive proxy ms /settings/edit 858
+ta-settings-edit {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+சுயவிவரத்தைத் திருத்து
+AD
+படத்தைத் தேர்ந்தெடு
+இந்தச் சாதனத்தில் மட்டும் • JPEG அல்
+interactive proxy ms /settings/notifications 999
+ta-settings-notifications {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+அறிவிப்புகள்
+நினைவூட்டல் அறிவிப்புகள்
+சாதன அனுமதி
+iOS செயலி தேவை
+அறிவிப்புகளை நிறு
+interactive proxy ms /settings/language 808
+ta-settings-language {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+மொழி
+மொழி
+English
+தமிழ்
+பயனர் இடைமுக மொழியைத் தேர்ந்தெடுக்கவும். நீங்கள் உள்ளிடும்
+interactive proxy ms /settings/tasks 812
+ta-settings-tasks {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+பணி விருப்பங்கள்
+புதிய பணிகளின் முன்னுரிமை
+குறைவு
+இயல்பு
+அதிகம்
+இயல்பான பணி காட்சி
+interactive proxy ms /settings/privacy 850
+ta-settings-privacy {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+தனியுரிமை விவரங்கள்
+தகவல்கள் சேமிக்கப்படும் இடம்
+சுயவிவரம், விருப்பங்கள், பணிகள், 
+interactive proxy ms /settings/about 836
+ta-settings-about {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+செயலி பற்றி
+Smart Note Assistant
+பணிகள், தொடர் பணிகள், குறிப்புகள் மற்றும் நினைவூட
+interactive proxy ms /settings/help 808
+ta-settings-help {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+உதவி மற்றும் ஆதரவு
+புதிய பணியைச் சேர்ப்பது எப்படி?
+தொடர் பணியை அமைப்பது எப்படி?
+தொ
+interactive proxy ms / 816
+ta-edit {"overflow":0,"tabs":[[93.75,90,"true"],[93.75,90,"false"],[93.75,90,"false"],[93.75,90,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+interactive proxy ms /repetitive 844
+ta-editrepetitive {"overflow":0,"tabs":[[93.75,90,"false"],[93.75,90,"true"],[93.75,90,"false"],[93.75,90,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+interactive proxy ms /details 831
+ta-editdetails {"overflow":0,"tabs":[[93.75,90,"false"],[93.75,90,"false"],[93.75,90,"true"],[93.75,90,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+interactive proxy ms /reminders 901
+ta-editreminders {"overflow":0,"tabs":[[93.75,90,"false"],[93.75,90,"false"],[93.75,90,"false"],[93.75,90,"true"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+interactive proxy ms / 857
+ta-voice {"overflow":0,"tabs":[[93.75,90,"true"],[93.75,90,"false"],[93.75,90,"false"],[93.75,90,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}

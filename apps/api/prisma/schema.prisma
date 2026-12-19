@@ -1,0 +1,177 @@
+// Planner (Smart Note Assistant)
+// Note: Authentication and synchronization tables are intentionally omitted
+// until client requirements and conflict-resolution policies are approved.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum LanguageCode {
+  en
+  ta
+}
+
+enum TaskStatus {
+  pending
+  completed
+}
+
+enum RecurrenceFrequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+  CUSTOM
+}
+
+enum ReminderTargetType {
+  STANDALONE
+  TASK
+  RECURRING_TASK
+}
+
+enum Priority {
+  low
+  normal
+  high
+}
+
+enum TodoFilter {
+  all
+  pending
+  completed
+}
+
+enum TaskSort {
+  newest
+  priority
+  title
+}
+
+model UserPreference {
+  displayName     String?    @db.VarChar(100)
+  email           String?    @db.VarChar(254)
+  defaultPriority Priority   @default(normal)
+  defaultFilter   TodoFilter @default(all)
+  taskSort        TaskSort   @default(newest)
+
+  ownerId              String       @unique @default("development")
+  theme                String       @default("light")
+  notificationsEnabled Boolean      @default(true)
+  id                   String       @id @default(uuid()) @db.Uuid
+  language             LanguageCode @default(en)
+  biometricLockActive  Boolean      @default(false) @map("biometric_lock_active")
+  timezone             String       @default("UTC") @db.VarChar(64)
+  createdAt            DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([ownerId, updatedAt])
+  @@map("user_preferences")
+}
+
+model Task {
+  description String?
+  priority    Priority   @default(normal)
+  ownerId     String     @default("development")
+  id          String     @id @default(uuid()) @db.Uuid
+  title       String     @db.VarChar(255)
+  status      TaskStatus @default(pending)
+  completedAt DateTime?  @map("completed_at") @db.Timestamptz(6)
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  reminders Reminder[]
+
+  @@index([ownerId, updatedAt])
+  @@index([status, createdAt])
+  @@map("tasks")
+}
+
+model RecurringTask {
+  continuous    Boolean             @default(false)
+  deletedAt     DateTime?           @map("deleted_at") @db.Timestamptz(6)
+  startDate     DateTime            @db.Date
+  endDate       DateTime?           @db.Date
+  scheduledTime String?
+  description   String?
+  priority      Priority            @default(normal)
+  ownerId       String              @default("development")
+  id            String              @id @default(uuid()) @db.Uuid
+  title         String              @db.VarChar(255)
+  frequency     RecurrenceFrequency
+  interval      Int                 @default(1)
+  weekdays      Int[]               @default([])
+  monthDay      Int?                @map("month_day")
+  timezone      String              @default("UTC") @db.VarChar(64)
+  isPaused      Boolean             @default(false) @map("is_paused")
+  nextDueAt     DateTime?           @map("next_due_at") @db.Timestamptz(6)
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  occurrences RecurringTaskOccurrence[]
+  reminders   Reminder[]
+
+  @@index([ownerId, updatedAt])
+  @@index([isPaused, frequency])
+  @@map("recurring_tasks")
+}
+
+model RecurringTaskOccurrence {
+  id              String     @id @default(uuid()) @db.Uuid
+  recurringTaskId String     @map("recurring_task_id") @db.Uuid
+  occurrenceKey   String     @map("occurrence_key") @db.VarChar(64)
+  scheduledFor    DateTime   @map("scheduled_for") @db.Timestamptz(6)
+  status          TaskStatus @default(pending)
+  completedAt     DateTime?  @map("completed_at") @db.Timestamptz(6)
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  recurringTask RecurringTask @relation(fields: [recurringTaskId], references: [id], onDelete: Cascade)
+
+  @@unique([recurringTaskId, occurrenceKey])
+  @@index([status, scheduledFor])
+  @@map("recurring_task_occurrences")
+}
+
+model Note {
+  ownerId   String   @default("development")
+  id        String   @id @default(uuid()) @db.Uuid
+  title     String   @db.VarChar(255)
+  content   String   @db.Text
+  isPinned  Boolean  @default(false) @map("is_pinned")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([ownerId, updatedAt])
+  @@index([isPinned, updatedAt])
+  @@map("notes")
+}
+
+model Reminder {
+  description     String?
+  timezone        String
+  status          TaskStatus         @default(pending)
+  ownerId         String             @default("development")
+  id              String             @id @default(uuid()) @db.Uuid
+  title           String             @db.VarChar(255)
+  targetType      ReminderTargetType @default(STANDALONE) @map("target_type")
+  taskId          String?            @map("task_id") @db.Uuid
+  recurringTaskId String?            @map("recurring_task_id") @db.Uuid
+  remindAt        DateTime           @map("remind_at") @db.Timestamptz(6)
+  isRecurring     Boolean            @default(false) @map("is_recurring")
+  cronOrRule      String?            @map("cron_or_rule") @db.VarChar(128)
+  isEnabled       Boolean            @default(true) @map("is_enabled")
+  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  task          Task?          @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  recurringTask RecurringTask? @relation(fields: [recurringTaskId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId, updatedAt])
+  @@index([isEnabled, remindAt])
+  @@map("reminders")
+}

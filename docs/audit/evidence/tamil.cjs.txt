@@ -1,0 +1,45 @@
+const fs=require('fs')
+const path=require('path'),http=require('http'),{chromium}=require(path.join(process.env.TEMP,'smart-note-phase21-browser/node_modules/playwright-core'))
+const root=path.resolve('apps/mobile/.expo/audit-check')
+const server=http.createServer((req,res)=>{
+let p=decodeURIComponent(new URL(req.url,'http://localhost').pathname)
+if(p==='/settings')p='/settings/index';if(p==='/not-a-route')p='/+not-found';if(p==='/')p='/index'
+if(!path.extname(p))p+='.html'
+const f=path.resolve(root,'.'+p)
+if(!f.startsWith(root+path.sep)||!fs.existsSync(f)){res.writeHead(404);res.end();return}
+res.setHeader('Content-Type',({'.js':'application/javascript','.html':'text/html','.ttf':'font/ttf'})[path.extname(f)]||'application/octet-stream')
+fs.createReadStream(f).pipe(res)
+})
+
+const out='docs/audit/evidence/',base='http://localhost:19006'
+;(async()=>{
+server.listen(19006,'127.0.0.1')
+const b=await chromium.launch({channel:'chrome',headless:true})
+try{
+const p=await b.newPage({viewport:{width:375,height:667},isMobile:true,hasTouch:true})
+p.setDefaultTimeout(3800)
+let lang='ta',count=3,requests=0,fail=0
+p.on('pageerror',e=>console.log('pageerror',e.name))
+await p.route('**/api/v1/**',async r=>{
+requests++;if(r.request().method()==='POST'){console.log('submitted synthetic title',r.request().postDataJSON().title);await pause(2000)}
+let u=new URL(r.request().url()),k=u.pathname.split('/').pop(),offset=Number(u.searchParams.get('offset'))
+let prefs={language:lang,notificationsEnabled:false,taskSort:'newest',defaultPriority:'normal',defaultFilter:'all'}
+if(k==='preferences'&&r.request().method()==='PATCH')lang=prefs.language=r.request().postDataJSON().language
+let data=k==='preferences'?prefs:k==='profile'?{displayName:'Audit Demo',language:lang,email:null}:k==='ready'?{status:'ok',checks:{database:{status:'connected'}}}:k==='health'?{status:'ok'}:Array.from({length:Math.min(100,Math.max(0,count-offset))},(_,i)=>({id:String(i+offset),sourceId:String(i+offset),source:k==='todo'?'task':undefined,title:i===0?'Morning review • காலை பயிற்சி':i===1?'Review shared meeting notes and prepare a summary for the team':'Checklist '+(i+offset),description:'Sample • மாதிரி',priority:'normal',status:i===0?'completed':'pending',continuous:k==='repetitive-tasks',isPinned:i===1,remindAt:k==='reminders'?'2027-05-22T08:00:00Z':undefined,isEnabled:true}))
+const status=fail&&r.request().method()==='POST'?fail:200
+await r.fulfill({status,json:status===200?{success:true,data}:{success:false,error:{code:'TEST',message:'Audit'}},headers:{'access-control-allow-origin':base}})
+})
+const pause=ms=>p.waitForTimeout(ms),goto=async path=>{let t=Date.now();await p.goto(base+path);await p.waitForTimeout(700);console.log('interactive proxy ms',path,Date.now()-t);await pause(420)}
+async function shot(id){
+await p.screenshot({path:out+id+'.png'})
+console.log(id,await p.evaluate(()=>JSON.stringify({overflow:document.documentElement.scrollWidth-innerWidth,tabs:[...document.querySelectorAll('[role=tab]')].map(e=>{let r=e.getBoundingClientRect();return [r.width,r.height,e.getAttribute('aria-selected')]}),clipped:[...document.querySelectorAll('div')].filter(e=>e.offsetWidth&&e.scrollWidth>e.clientWidth+3&&e.childElementCount===0).length,fonts:[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family)})))}
+const button=name=>p.getByRole('button',{name,exact:true}).last().click()
+for(const k of ['','/profile','/edit','/notifications','/language','/tasks','/privacy','/about','/help']){
+try{await goto('/settings'+k);await shot('ta-settings'+k.replace('/','-'));console.log((await p.locator('body').innerText()).slice(0,82))
+if(false){const ta=require(process.cwd()+'/apps/mobile/src/localization/en.json').account.ta;await p.getByText(ta,{exact:true}).last().click();await pause(600);console.log('switched',lang);await shot('switched');lang='en'}
+}catch(e){console.log('skipped',k,e.message.slice(0,160))}}
+for(let k of ['/','/repetitive','/details','/reminders']){
+ await goto(k);await button(require(process.cwd()+'/apps/mobile/src/localization/ta.json').planner.add);await pause(450);await shot('ta-edit'+k.slice(1))
+}
+await goto('/');await button(require(process.cwd()+'/apps/mobile/src/localization/ta.json').voice.buttonLabel);await pause(480);await shot('ta-voice')
+}finally{await b.close();server.close()}})().catch(e=>{console.log(e.name,e.message.slice(0,180));server.close()})

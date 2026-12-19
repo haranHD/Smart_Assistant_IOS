@@ -1,0 +1,6 @@
+Literal marker files 0
+apps/api/src/app.ts:6:import pinoHttp from 'pino-http';
+apps/api/src/app.ts:19:  logger: Logger;
+apps/api/src/app.ts:35:      logger: options.logger,
+apps/api/src/app.ts:58:            message: 'Origin not allowed by CORS',
+apps/api/src/app.ts:114:  app.use(createErrorHandler(options.logger));

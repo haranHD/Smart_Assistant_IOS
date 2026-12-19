@@ -1,0 +1,4 @@
+(async()=>{for(const url of ['http://localhost:8081/status','http://localhost:4000/api/v1/health','http://localhost:4000/api/v1/health/ready','http://localhost:4000/api/v1/voice/health','http://127.0.0.1:8001/health','http://127.0.0.1:8001/health/ready','http://localhost:4000/api/v1/docs.json','http://localhost:4000/docs.json']){
+const start=Date.now(),r=await fetch(url),s=await r.text()
+console.log(url,r.status,Date.now()-start,'ms',r.headers.get('ratelimit-policy')?.split('; pk')[0],s.includes('paths')?Object.keys(JSON.parse(s).paths):s.slice(0,290))}
+})()

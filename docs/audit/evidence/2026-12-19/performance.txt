@@ -1,0 +1,8 @@
+todo median 27.0 max 32.4 ms [27.7, 8.7, 7.8, 7.4, 26.3, 32.4, 31.4, 29.0]
+notes median 2.05 max 23.7 ms [23.7, 16.3, 2.2, 2.1, 1.9, 1.5, 1.7, 2.0]
+reminders median 2.5999999999999996 max 24.3 ms [2.4, 2.1, 15.5, 15.9, 2.8, 2.0, 2.3, 24.3]
+repetitive-tasks median 2.3499999999999996 max 2.9 ms [2.9, 2.3, 2.7, 2.4, 2.2, 2.2, 2.7, 2.3]
+layout API responses 17 uncaught []
+nav API responses 15 uncaught []
+record API responses 3 uncaught []
+modules2 API responses 19 uncaught []

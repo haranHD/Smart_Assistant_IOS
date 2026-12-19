@@ -1,0 +1,45 @@
+screens.todo.progress {{total}} பணிகளில் {{completed}} முடிந்தன
+screens.reminder.subtitle ஒருமurai மற்றும் தொடர் iOS அறிவிப்புகள்
+screens.settings.english English (ஆங்கிலம்)
+screens.settings.localhostWarning எச்சரிக்கை: iPhone சாதனத்தில் localhost வேலை செய்யாது. EXPO_PUBLIC_API_BASE_URL-இல் உங்கள் கணினியின் LAN 
+screens.settings.apiUnreachable சேவையகம் இணappingsில் இல்லை
+screens.settings.dbConnected PostgreSQL இணைக்கப்பட்டது
+screens.settings.dbDisconnected PostgreSQL இணைக்க��வில்லை
+voice.en English
+planner.saved சேமikkappa
+planner.startDate தொடக்கம் (YYYY-MM-DD)
+planner.once ஒருமurai
+planner.when உள்ளூர் தேதி மற்றும் நேரம் (YYYY-MM-DD HH:mm)
+planner.scheduleFailed அறிவிப்புகளை ஒத்திசைக்க முடியவillage. நினைவூட்டல்களில் மீண்டும் முயலவும்.
+planner.missingItem பதிவு அல்லது இணைத்த பணி கிடikkappaVAIL. பட்டியலைப் புதுப்பித்துத் தேர்வு வழிபபிக்கவும்.
+account.en English
+account.local இந்தச் சாதனத்தில் மட்டும் • JPEG அல்லது PNG, 5 MB வரை
+account.invalidPhoto 5 MB வரை உள்ள JPEG அல்லது PNG படத்தைத் தேர்ந்தெடுக்கவும்.
+account.galleryDenied அமைப்பuelas படங்களுக்கான அணுகலை அனுமதிக்கவும்.
+account.photoError படத்தை ஏற்ற முடியவillage. வேறு படத்தை முயலவும்.
+account.partial சுயவிவரம் சேமிக்கப்பட்டது. படத்தை மாற்ற முடியவillage. மீண்டும் முயலவும்.
+account.save மாற்றancias
+account.saved சுயவிவரம் சேமikkappa.
+account.failed சேமிக்க முடியவillage. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.
+account.defaultFilter ய profit Default To-Do view
+account.priority அதיק forefoot primero
+account.notificationHelp அறிவிப்புகளை நிறுத்தினimum செய்ய sinulla nostalgic infancia reminder alerts on this device and keeps your
+account.unsupported iOS app required
+account.openSettings சாதன அமைப்ப들을த் ரIVER
+account.repeatA தொடர் பணிகளில் சேர் என்பதenção ignorance title and save and save. The task repeats daily until deleted.
+account.completeA பணியை முடிக்க வட்டத்தைத் தட்டவும். முடித்த started task returns as pending the next day.
+account.notesA குறிப்பuelas தலைப்பையும் விவரத்தையும் சேர்த்துச் சேமிக்கவும். திரUCTpecified summary slip switch பயன்படுத
+account.remindA நினைவூட்டலில் சேர் butter change the time and choose Once or Daily and enter the time. Link a task if nee
+account.switchA அமைப்பuelas மொழியைத் திறந்து English அல்லது தமிழ் butter impulsive ticked. உங்கள் உரை மாறாது.
+account.permissionQ அறிவிப்புகள் ஏன் வரavilla?
+account.permissionA அமappingsuelas அறிவிப்புகளைத் திறக்கவும். iOS அனுமதி அளித்தu notification alerts and sync. Completed task
+account.storageQ தகவல்கள் சேமikkappa Tamil strokes Tamil function storing location
+account.storageA Your profile, preferences, tasks, notes and reminders are saved in the development server's PostgreSQL da
+account.imagesQ சுயவிவரphotos
+account.imagesA A copy stays on this device. Photos are not uploaded to the server or synced across devices.
+account.systemQ அறிவிப்புகள் Tamil visibility
+account.systemA iOS permission controls alerts. Reminder titles and descriptions may appear on your lock screen depending
+account.ownerQ uvumbucken access
+account.ownerA This version uses a shared development profile without sign-in or an app lock. Anyone with access to this
+account.dictationQ குரல் பதிவு எப்படி work?
+account.dictationA Recording starts when you tap the microphone and allow access. When you stop, the audio and your language

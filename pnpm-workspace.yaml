@@ -1,0 +1,20 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+allowBuilds:
+  "@prisma/client": true
+  "@prisma/engines": true
+  "@scarf/scarf": false
+  esbuild: true
+  prisma: true
+minimumReleaseAgeExclude:
+  - "@expo/cli@58.1.26"
+  - "@expo/metro-config@58.0.28"
+  - "@expo/router-server@58.0.28"
+  - "@hookform/resolvers@7.0.22"
+  - babel-preset-expo@58.0.31
+  - expo-modules-core@58.2.3
+  - expo-router@58.1.1
+  - expo-server@58.1.2
+  - expo@58.1.4
+  - lucide-react-native@1.94.0

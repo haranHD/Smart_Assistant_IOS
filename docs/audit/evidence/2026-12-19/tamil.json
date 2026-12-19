@@ -1,0 +1,124 @@
+[
+  {
+    "language": "ta"
+  },
+  {
+    "text": "உதவி மற்றும் ஆதரவு\nபுதிய பணியைச் சேர்ப்பது எப்படி?\nபணி பட்டியலில் சேர் என்பத�을 தட்டி, தலைப்பையும் முன்னுரிமையையும் கொடுத்துச் சேமிக்கவும். திருத்த தலைப்பைத் தட்டவும்.\nதொடர் பணியை அமைப்பது எப்படி?\nதொடர் பணியை முடித்தால் என்ன ஆகum?\nகுறிப்புகளை நிர்வகிப்பது எப்படி?\nநினைவூட்டலை உருவாக்குவது எப்படி?\nமொழியை மாற்றுவது எப்படி?\nஅறிவிப்புகள் ஏன் வரavilla?",
+    "controls": [
+      [
+        "heading",
+        "உதவி மற்றும் ஆதரவு",
+        288,
+        39
+      ],
+      [
+        "button",
+        "புதிய பணியைச் சேர்ப்பது எ",
+        288,
+        70
+      ],
+      [
+        "button",
+        "தொடர் பணியை அமைப்பது எப்ப",
+        288,
+        70
+      ],
+      [
+        "button",
+        "தொடர் பணியை முடித்தால் என",
+        288,
+        70
+      ],
+      [
+        "button",
+        "குறிப்புகளை நிர்வகிப்பது ",
+        288,
+        70
+      ],
+      [
+        "button",
+        "நினைவூட்டலை உருவாக்குவது ",
+        288,
+        70
+      ],
+      [
+        "button",
+        "மொழியை மாற்றுவது எப்படி?",
+        288,
+        70
+      ],
+      [
+        "button",
+        "அறிவிப்புகள் ஏன் வரavilla",
+        288,
+        52
+      ]
+    ]
+  },
+  {
+    "afterFailure": {
+      "draft": "Preserve draft",
+      "message": "Cancel\nVoice Assistant\nTitle\nDescription\nPriority\nLow\n✓ Normal\nHigh\nRequest failed. Check your connection and try again.\nSave"
+    }
+  },
+  {
+    "net": [
+      [
+        "preferences",
+        200,
+        3
+      ],
+      [
+        "preferences",
+        204,
+        1
+      ],
+      [
+        "preferences",
+        200,
+        3
+      ],
+      [
+        "preferences",
+        200,
+        2
+      ],
+      [
+        "preferences",
+        200,
+        2
+      ],
+      [
+        "preferences",
+        200,
+        2
+      ],
+      [
+        "reminders?view=page&offset=0&limit=20",
+        200,
+        3
+      ],
+      [
+        "preferences",
+        200,
+        2
+      ],
+      [
+        "todo?view=page&offset=0&limit=20",
+        200,
+        11
+      ],
+      [
+        "todo?view=page&offset=0&limit=20&sort=newest",
+        200,
+        10
+      ],
+      [
+        "tasks",
+        204,
+        1
+      ]
+    ],
+    "errors": []
+  }
+]

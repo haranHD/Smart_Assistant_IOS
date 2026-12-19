@@ -1,0 +1,16 @@
+| Foreground | Surface | Ratio |
+| --- | --- | --- |
+| #8A8F98 | #FFFFFF | 3.25 |
+| #007AFF | #FFFFFF | 4.02 |
+| #FF3B30 | #FFFFFF | 3.55 |
+| #96A6B6 | #FFFFFF | 2.49 |
+| #344B63 | #FFFFFF | 9.00 |
+| #526B58 | #FFFFFF | 5.83 |
+| #8C7355 | #FFFFFF | 4.47 |
+| #716286 | #FFFFFF | 5.54 |
+| #59755F | #FFFFFF | 5.08 |
+| #B65C5C | #FFFFFF | 4.49 |
+| #626B73 | #FFFFFF | 5.43 |
+| #34C759 | #FFFFFF | 2.22 |
+| #E8E6E1 | #FFFFFF | 1.25 |
+| #262B30 | #FFFFFF | 14.28 |

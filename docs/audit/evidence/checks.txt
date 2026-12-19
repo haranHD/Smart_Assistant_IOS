@@ -1,0 +1,132 @@
+RUN pnpm.cmd format:check
+$ prettier --check .
+Checking formatting...
+[warn] apps/mobile/expo-env.d.ts
+[warn] docs/audit/evidence/snapshot.cjs
+[warn] docs/testing/TASK_LIFECYCLE_VALIDATION.md
+[warn] docs/voice-assistant/README.md
+[warn] services/speech-engine/.pytest_cache/README.md
+[warn] services/speech-engine/.venv/Lib/site-packages/fastapi/.agents/skills/fastapi/references/dependencies.md
+[warn] services/speech-engine/.venv/Lib/site-packages/fastapi/.agents/skills/fastapi/references/other-tools.md
+[warn] services/speech-engine/.venv/Lib/site-packages/fastapi/.agents/skills/fastapi/references/parameter-models.md
+[warn] services/speech-engine/.venv/Lib/site-packages/fastapi/.agents/skills/fastapi/references/upgrading.md
+[warn] services/speech-engine/.venv/Lib/site-packages/fastapi/.agents/skills/fastapi/SKILL.md
+[warn] services/speech-engine/.venv/Lib/site-packages/filelock-4.6.2.dist-info/sboms/filelock.cdx.json
+[warn] services/speech-engine/.venv/Lib/site-packages/hf_xet-1.8.2.dist-info/sboms/hf_xet.cyclonedx.json
+[warn] services/speech-engine/.venv/Lib/site-packages/httpcore-1.0.9.dist-info/licenses/LICENSE.md
+[warn] services/speech-engine/.venv/Lib/site-packages/httpcore2-2.18.1.dist-info/licenses/LICENSE.md
+[warn] services/speech-engine/.venv/Lib/site-packages/httpx-0.29.0.dist-info/licenses/LICENSE.md
+[warn] services/speech-engine/.venv/Lib/site-packages/httpx2-2.18.1.dist-info/licenses/LICENSE.md
+[warn] services/speech-engine/.venv/Lib/site-packages/huggingface_hub/templates/datasetcard_template.md
+[warn] services/speech-engine/.venv/Lib/site-packages/huggingface_hub/templates/modelcard_template.md
+[warn] services/speech-engine/.venv/Lib/site-packages/numpy-2.5.5.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md
+[warn] services/speech-engine/.venv/Lib/site-packages/numpy-2.5.5.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md
+[warn] services/speech-engine/.venv/Lib/site-packages/numpy-2.5.5.dist-info/licenses/numpy/random/LICENSE.md
+[warn] services/speech-engine/.venv/Lib/site-packages/numpy-2.5.5.dist-info/licenses/numpy/random/src/distributions/LICENSE.md
+[warn] services/speech-engine/.venv/Lib/site-packages/numpy-2.5.5.dist-info/licenses/numpy/random/src/mt19937/LICENSE.md
+[warn] services/speech-engine/.venv/Lib/site-packages/numpy-2.5.5.dist-info/licenses/numpy/random/src/pcg64/LICENSE.md
+[warn] services/speech-engine/.venv/Lib/site-packages/numpy-2.5.5.dist-info/licenses/numpy/random/src/philox/LICENSE.md
+[warn] services/speech-engine/.venv/Lib/site-packages/numpy-2.5.5.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md
+[warn] services/speech-engine/.venv/Lib/site-packages/numpy-2.5.5.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md
+[warn] services/speech-engine/.venv/Lib/site-packages/numpy/f2py/tests/src/regression/AB.inc
+[warn] services/speech-engine/.venv/Lib/site-packages/numpy/random/LICENSE.md
+[warn] services/speech-engine/.venv/Lib/site-packages/onnxruntime/Privacy.md
+[warn] services/speech-engine/.venv/Lib/site-packages/onnxruntime/tools/mobile_helpers/coreml_supported_mlprogram_ops.md
+[warn] services/speech-engine/.venv/Lib/site-packages/onnxruntime/tools/mobile_helpers/coreml_supported_neuralnetwork_ops.md
+[warn] services/speech-engine/.venv/Lib/site-packages/onnxruntime/tools/mobile_helpers/nnapi_supported_ops.md
+[warn] services/speech-engine/.venv/Lib/site-packages/pydantic_core-2.50.5.dist-info/sboms/pydantic-core.cyclonedx.json
+[warn] services/speech-engine/.venv/Lib/site-packages/starlette-1.10.0.dist-info/licenses/LICENSE.md
+[warn] services/speech-engine/.venv/Lib/site-packages/tokenizers-0.23.3.dist-info/sboms/tokenizers-python.cyclonedx.json
+[warn] services/speech-engine/.venv/Lib/site-packages/tokenizers/tools/visualizer-styles.css
+[warn] services/speech-engine/.venv/Lib/site-packages/uvicorn-0.58.0.dist-info/licenses/LICENSE.md
+[warn] services/speech-engine/models/models--Systran--faster-whisper-small/snapshots/536b0662742c02347bc0e980a01041f333bce120/config.json
+[warn] services/speech-engine/models/models--Systran--faster-whisper-small/snapshots/536b0662742c02347bc0e980a01041f333bce120/tokenizer.json
+[warn] services/speech-engine/models/models--Systran--faster-whisper-small/trees/536b0662742c02347bc0e980a01041f333bce120.json
+[warn] services/speech-engine/README.md
+[warn] Code style issues found in 42 files. Run Prettier with --write to fix.
+[ELIFECYCLE] Command failed with exit code 1.
+pnpm.cmd format:check exit=1 elapsed=58146ms
+RUN pnpm.cmd build:packages
+$ pnpm --filter "./packages/*" build
+packages/shared-types build$ tsc -p tsconfig.json
+packages/shared-types build: Done
+packages/validation build$ tsc -p tsconfig.json
+packages/contracts build$ tsc -p tsconfig.json
+packages/contracts build: Done
+packages/validation build: Done
+pnpm.cmd build:packages exit=0 elapsed=3468ms
+RUN pnpm.cmd build:api
+$ pnpm --filter @smart-note/api build
+$ tsc -p tsconfig.json
+pnpm.cmd build:api exit=0 elapsed=11224ms
+RUN pnpm.cmd typecheck
+$ pnpm -r typecheck
+packages/shared-types typecheck$ tsc -p tsconfig.json --noEmit
+packages/shared-types typecheck: Done
+packages/contracts typecheck$ tsc -p tsconfig.json --noEmit
+packages/validation typecheck$ tsc -p tsconfig.json --noEmit
+packages/contracts typecheck: Done
+packages/validation typecheck: Done
+apps/mobile typecheck$ tsc -p tsconfig.json --noEmit
+apps/api typecheck$ tsc -p tsconfig.json --noEmit
+apps/api typecheck: Done
+apps/mobile typecheck: Done
+pnpm.cmd typecheck exit=0 elapsed=50940ms
+RUN pnpm.cmd lint
+$ eslint .
+pnpm.cmd lint exit=0 elapsed=48840ms
+RUN api pnpm.cmd db:validate
+$ prisma validate
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+The schema at prisma\schema.prisma is valid 🚀
+api pnpm.cmd db:validate exit=0 elapsed=13263ms
+RUN api pnpm.cmd exec prisma migrate status
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "smart_note_assistant", schema "public" at "localhost:55432"
+
+3 migrations found in prisma/migrations
+
+Database schema is up to date!
+api pnpm.cmd exec prisma migrate status exit=0 elapsed=10259ms
+RUN api PLANNER_TEST=1 node --env-file=.env node_modules/vitest/vitest.mjs run
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 <workspace>/apps/api
+
+
+ Test Files  7 passed (7)
+      Tests  22 passed (22)
+   Start at  11:14:56
+   Duration  8.24s (import 72%, tests 17%, transform 10%, worker 1%)
+
+api PLANNER_TEST=1 node --env-file=.env node_modules/vitest/vitest.mjs run exit=0 elapsed=10013ms
+RUN mobile pnpm.cmd test
+$ vitest run
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 <workspace>/apps/mobile
+
+
+ Test Files  5 passed | 1 skipped (6)
+      Tests  15 passed | 1 skipped (16)
+   Start at  11:15:07
+   Duration  4.40s (import 80%, transform 19%, worker 1%, tests 1%)
+
+mobile pnpm.cmd test exit=0 elapsed=7078ms
+RUN mobile pnpm.cmd config:check
+$ expo config --type public
+  version: [32m'0.1.0'[39m,
+  sdkVersion: [32m'58.0.0'[39m,
+  orientation: [32m'portrait'[39m,
+  userInterfaceStyle: [32m'light'[39m,
+mobile pnpm.cmd config:check exit=0 elapsed=5131ms
+RUN speech .venv\Scripts\python -m pytest -q
+.....                                                                    [100%]
+5 passed in 2.13s
+speech .venv\Scripts\python -m pytest -q exit=0 elapsed=5471ms

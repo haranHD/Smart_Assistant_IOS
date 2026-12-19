@@ -1,0 +1,278 @@
+[
+  {
+    "textbox": [
+      "",
+      ""
+    ]
+  },
+  {
+    "profile": {
+      "displayName": "QA தமிழ் QA2",
+      "email": "qa@example.org",
+      "language": "en"
+    }
+  },
+  {
+    "i": 1,
+    "row": {
+      "continuous": true,
+      "deletedAt": null,
+      "startDate": "2026-12-19T00:00:00.000Z",
+      "endDate": null,
+      "scheduledTime": null,
+      "description": "தமிழ் English 8\nsecond lineதமிழ்\nEnglish test",
+      "priority": "normal",
+      "ownerId": "development",
+      "id": "b63282e1-cc37-4526-a635-af66c1c77bca",
+      "title": "இன்றைய திட்டBrowserQA1ம் Review LongTextLongTextLongTextLongTextLongTextLongTextLongText",
+      "frequency": "DAILY",
+      "interval": 1,
+      "weekdays": [],
+      "monthDay": null,
+      "timezone": "Asia/Calcutta",
+      "isPaused": false,
+      "nextDueAt": null,
+      "createdAt": "2026-12-19T06:14:45.410Z",
+      "updatedAt": "2026-12-19T06:24:07.155Z"
+    },
+    "point": [
+      262.2890625,
+      223
+    ]
+  },
+  {
+    "i": 1,
+    "updated": "இன்றைய திட்ட2BrowserQA1ம் Review LongTextLongTextLongTextLongTextLongTextLongTextLongText"
+  },
+  {
+    "i": 1,
+    "error": "Error: [aria-label=\"Edit இன்றைய திட்டஇன்றைய திட்ட2BrowserQA1ம் Review LongTextLongTextLongTextLongTextLongTextLongTextLongTextம் Review LongTextLongTextLongTextLongTextLongTextLongTextLongText\"]",
+    "body": "ond line\nNormal\nPlan 2\nதமிழ் English 2\nsecond line\nNormal\nPlan 1\nதமிழ் English 1\nsecond line\nNormal\nPlan 0\nதமிழ் English 0\nsecond line\nNormal\nTo-Do\nRepetitive\nDetails\nReminder"
+  },
+  {
+    "i": 2,
+    "error": "Error: [aria-label=\"Title\"]",
+    "body": "\nUnpinned\nPlan 2\nதமிழ் English 2\nsecond line\nUnpinned\nPlan 1\nதமிழ் English 1\nsecond line\nUnpinned\nPlan 0\nதமிழ் English 0\nsecond line\nUnpinned\nTo-Do\nRepetitive\nDetails\nReminder"
+  },
+  {
+    "i": 3,
+    "error": "Error: [aria-label=\"Title\"]",
+    "body": "n 0\nதமிழ் English 0\nsecond line\nNormal\nPending\nReminder\nOne-time and recurring iOS notifications\nAdd\nAll\nOn\nOff\nSync device alerts\nNo matches\nTo-Do\nRepetitive\nDetails\nReminder"
+  },
+  {
+    "i": 0,
+    "row": {
+      "description": "தமிழ்\nEnglish test",
+      "priority": "normal",
+      "ownerId": "development",
+      "id": "e90b71a6-d5b7-415a-ad79-ac52cc72b391",
+      "title": "BrowserQA0",
+      "status": "pending",
+      "completedAt": null,
+      "createdAt": "2026-12-19T06:24:16.723Z",
+      "updatedAt": "2026-12-19T06:24:16.723Z"
+    },
+    "point": [
+      262.2890625,
+      223
+    ]
+  },
+  {
+    "i": 0,
+    "updated": "BrowserQA02"
+  },
+  {
+    "i": 0,
+    "left": 0
+  },
+  {
+    "net": [
+      [
+        "preferences",
+        200,
+        3
+      ],
+      [
+        "profile",
+        200,
+        9
+      ],
+      [
+        "profile",
+        204,
+        1
+      ],
+      [
+        "profile",
+        200,
+        4
+      ],
+      [
+        "preferences",
+        200,
+        3
+      ],
+      [
+        "preferences",
+        200,
+        2
+      ],
+      [
+        "todo?view=page&offset=0&limit=20",
+        200,
+        13
+      ],
+      [
+        "todo?view=page&offset=0&limit=20&sort=newest",
+        200,
+        10
+      ],
+      [
+        "repetitive-tasks?view=page&offset=0&limit=20",
+        200,
+        5
+      ],
+      [
+        "repetitive-tasks/b63282e1-cc37-4526-a635-af66c1c77bca",
+        204,
+        1
+      ],
+      [
+        "repetitive-tasks/b63282e1-cc37-4526-a635-af66c1c77bca",
+        200,
+        10
+      ],
+      [
+        "repetitive-tasks?view=page&offset=0&limit=20",
+        200,
+        4
+      ],
+      [
+        "todo?view=page&offset=0&limit=20&sort=newest",
+        200,
+        32
+      ],
+      [
+        "repetitive-tasks/b63282e1-cc37-4526-a635-af66c1c77bca",
+        200,
+        6
+      ],
+      [
+        "repetitive-tasks?view=page&offset=0&limit=20",
+        200,
+        4
+      ],
+      [
+        "todo?view=page&offset=0&limit=20&sort=newest",
+        200,
+        11
+      ],
+      [
+        "preferences",
+        200,
+        2
+      ],
+      [
+        "todo?view=page&offset=0&limit=20",
+        200,
+        11
+      ],
+      [
+        "todo?view=page&offset=0&limit=20&sort=newest",
+        200,
+        11
+      ],
+      [
+        "notes?view=page&offset=0&limit=20",
+        200,
+        3
+      ],
+      [
+        "notes?view=page&offset=0&limit=20&filter=unpinned",
+        200,
+        3
+      ],
+      [
+        "preferences",
+        200,
+        3
+      ],
+      [
+        "todo?view=page&offset=0&limit=20",
+        200,
+        12
+      ],
+      [
+        "todo?view=page&offset=0&limit=20&sort=newest",
+        200,
+        9
+      ],
+      [
+        "reminders?view=page&offset=0&limit=20",
+        200,
+        12
+      ],
+      [
+        "reminders?view=page&offset=0&limit=20&filter=disabled",
+        200,
+        4
+      ],
+      [
+        "preferences",
+        200,
+        3
+      ],
+      [
+        "todo?view=page&offset=0&limit=20",
+        200,
+        13
+      ],
+      [
+        "todo?view=page&offset=0&limit=20&sort=newest",
+        200,
+        11
+      ],
+      [
+        "tasks",
+        204,
+        1
+      ],
+      [
+        "tasks",
+        201,
+        4
+      ],
+      [
+        "todo?view=page&offset=0&limit=20&sort=newest",
+        200,
+        13
+      ],
+      [
+        "tasks/e90b71a6-d5b7-415a-ad79-ac52cc72b391",
+        204,
+        1
+      ],
+      [
+        "tasks/e90b71a6-d5b7-415a-ad79-ac52cc72b391",
+        200,
+        3
+      ],
+      [
+        "todo?view=page&offset=0&limit=20&sort=newest",
+        200,
+        18
+      ],
+      [
+        "tasks/e90b71a6-d5b7-415a-ad79-ac52cc72b391",
+        200,
+        5
+      ],
+      [
+        "todo?view=page&offset=0&limit=20&sort=newest",
+        200,
+        12
+      ]
+    ],
+    "errors": []
+  }
+]

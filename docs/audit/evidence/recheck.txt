@@ -1,0 +1,32 @@
+pnpm.cmd : $ tsc -p tsconfig.json --noEmit
+At line:2 char:137
++ ... vidence\recheck.txt"; pnpm.cmd --filter mobile typecheck 2>&1 | Out-F ...
++                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ($ tsc -p tsconfig.json --noEmit:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+typecheck 0
+$ eslint .
+lint 0
+pnpm.cmd : $ vitest run
+At line:2 char:471
++ ... og -Append -Encoding utf8; pnpm.cmd --filter mobile test 2>&1 | Out-F ...
++                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ($ vitest run:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the 
+default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` 
+in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 <workspace>/apps/mobile
+
+
+ Test Files  5 passed | 1 skipped (6)
+      Tests  15 passed | 1 skipped (16)
+   Start at  14:53:37
+   Duration  1.46s (import 85%, transform 10%, tests 3%, worker 2%)
+
+mobile 0

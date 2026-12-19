@@ -1,0 +1,569 @@
+[
+  {
+    "l": "en",
+    "i": 0,
+    "tabs": [
+      [
+        "To-Do",
+        "true",
+        80,
+        69,
+        "24",
+        "#334E68",
+        "rgb(51, 78, 104)",
+        4
+      ],
+      [
+        "Repetitive",
+        "false",
+        80,
+        69,
+        "24",
+        "#64748B",
+        "rgba(0, 0, 0, 0)",
+        4
+      ],
+      [
+        "Details",
+        "false",
+        80,
+        69,
+        "24",
+        "#64748B",
+        "rgba(0, 0, 0, 0)",
+        4
+      ],
+      [
+        "Reminder",
+        "false",
+        80,
+        69,
+        "24",
+        "#64748B",
+        "rgba(0, 0, 0, 0)",
+        4
+      ]
+    ],
+    "gap": 9,
+    "switches": null,
+    "stable": true,
+    "hit": [
+      "list",
+      "mic",
+      "list"
+    ],
+    "voice": "rmal\nPending\nPlan 0\nதமிழ் English 0\nsecond line\nNormal\nPending\nTo-Do\nRepetitive\nDetails\nReminder\nVoice Assistant\nTap to record up to 60 seconds\nCancel"
+  },
+  {
+    "dismissed": "d line\nNormal\nPending\nTo-Do\nRepetitive\nDetails\nReminder"
+  },
+  {
+    "l": "en",
+    "i": 1,
+    "tabs": [
+      [
+        "To-Do",
+        "false",
+        80,
+        69,
+        "24",
+        "#64748B",
+        "rgba(0, 0, 0, 0)",
+        4
+      ],
+      [
+        "Repetitive",
+        "true",
+        80,
+        69,
+        "24",
+        "#334E68",
+        "rgb(51, 78, 104)",
+        4
+      ],
+      [
+        "Details",
+        "false",
+        80,
+        69,
+        "24",
+        "#64748B",
+        "rgba(0, 0, 0, 0)",
+        4
+      ],
+      [
+        "Reminder",
+        "false",
+        80,
+        69,
+        "24",
+        "#64748B",
+        "rgba(0, 0, 0, 0)",
+        4
+      ]
+    ],
+    "gap": 25,
+    "switches": null,
+    "stable": true,
+    "hit": [
+      "list",
+      "other",
+      "list"
+    ],
+    "voice": "1\nsecond line\nNormal\nPlan 0\nதமிழ் English 0\nsecond line\nNormal\nTo-Do\nRepetitive\nDetails\nReminder\nVoice Assistant\nTap to record up to 60 seconds\nCancel"
+  },
+  {
+    "dismissed": " 0\nsecond line\nNormal\nTo-Do\nRepetitive\nDetails\nReminder"
+  },
+  {
+    "l": "en",
+    "i": 2,
+    "tabs": [
+      [
+        "To-Do",
+        "false",
+        80,
+        69,
+        "24",
+        "#64748B",
+        "rgba(0, 0, 0, 0)",
+        4
+      ],
+      [
+        "Repetitive",
+        "false",
+        80,
+        69,
+        "24",
+        "#64748B",
+        "rgba(0, 0, 0, 0)",
+        4
+      ],
+      [
+        "Details",
+        "true",
+        80,
+        69,
+        "24",
+        "#334E68",
+        "rgb(51, 78, 104)",
+        4
+      ],
+      [
+        "Reminder",
+        "false",
+        80,
+        69,
+        "24",
+        "#64748B",
+        "rgba(0, 0, 0, 0)",
+        4
+      ]
+    ],
+    "gap": 25,
+    "switches": [
+      40,
+      20,
+      false,
+      true
+    ],
+    "stable": true,
+    "hit": [
+      "list",
+      "other",
+      "list"
+    ],
+    "voice": "cond line\nUnpinned\nPlan 0\nதமிழ் English 0\nsecond line\nUnpinned\nTo-Do\nRepetitive\nDetails\nReminder\nVoice Assistant\nTap to record up to 60 seconds\nCancel"
+  },
+  {
+    "dismissed": "\nsecond line\nUnpinned\nTo-Do\nRepetitive\nDetails\nReminder"
+  },
+  {
+    "l": "en",
+    "i": 3,
+    "tabs": [
+      [
+        "To-Do",
+        "false",
+        80,
+        69,
+        "24",
+        "#64748B",
+        "rgba(0, 0, 0, 0)",
+        4
+      ],
+      [
+        "Repetitive",
+        "false",
+        80,
+        69,
+        "24",
+        "#64748B",
+        "rgba(0, 0, 0, 0)",
+        4
+      ],
+      [
+        "Details",
+        "false",
+        80,
+        69,
+        "24",
+        "#64748B",
+        "rgba(0, 0, 0, 0)",
+        4
+      ],
+      [
+        "Reminder",
+        "true",
+        80,
+        69,
+        "24",
+        "#334E68",
+        "rgb(51, 78, 104)",
+        4
+      ]
+    ],
+    "gap": 25,
+    "switches": [
+      40,
+      20,
+      false,
+      true
+    ],
+    "stable": true,
+    "hit": [
+      "list",
+      "other",
+      "list"
+    ],
+    "voice": "\nPlan 0\nதமிழ் English 0\nsecond line\n20/12/2026, 11:44:45 am\nOn\nTo-Do\nRepetitive\nDetails\nReminder\nVoice Assistant\nTap to record up to 60 seconds\nCancel"
+  },
+  {
+    "dismissed": "/2026, 11:44:45 am\nOn\nTo-Do\nRepetitive\nDetails\nReminder"
+  },
+  {
+    "l": "ta",
+    "i": 0,
+    "tabs": [
+      [
+        "செய்ய",
+        "true",
+        80,
+        69,
+        "24",
+        "#334E68",
+        "rgb(51, 78, 104)",
+        4
+      ],
+      [
+        "மீண்டும்",
+        "false",
+        80,
+        69,
+        "24",
+        "#64748B",
+        "rgba(0, 0, 0, 0)",
+        4
+      ],
+      [
+        "குறிப்பு",
+        "false",
+        80,
+        69,
+        "24",
+        "#64748B",
+        "rgba(0, 0, 0, 0)",
+        4
+      ],
+      [
+        "நினைவு",
+        "false",
+        80,
+        69,
+        "24",
+        "#64748B",
+        "rgba(0, 0, 0, 0)",
+        4
+      ]
+    ],
+    "gap": 9,
+    "switches": null,
+    "stable": true,
+    "hit": [
+      "list",
+      "mic",
+      "list"
+    ],
+    "voice": " English 0\nsecond line\nஇயல்பு\nநிலுவை\nசெய்ய\nமீண்டும்\nகுறிப்பு\nநினைவு\nகுரல் உதவியாளர்\nமைக் பட்டனை அழுத்திப் பேசுங்க. ஒரு நிமிஷம் வரை பேசலாம்.\nரத்து செய்"
+  },
+  {
+    "dismissed": "econd line\nஇயல்பு\nநிலுவை\nசெய்ய\nமீண்டும்\nகுறிப்பு\nநினைவு"
+  },
+  {
+    "l": "ta",
+    "i": 1,
+    "tabs": [
+      [
+        "செய்ய",
+        "false",
+        80,
+        69,
+        "24",
+        "#64748B",
+        "rgba(0, 0, 0, 0)",
+        4
+      ],
+      [
+        "மீண்டும்",
+        "true",
+        80,
+        69,
+        "24",
+        "#334E68",
+        "rgb(51, 78, 104)",
+        4
+      ],
+      [
+        "குறிப்பு",
+        "false",
+        80,
+        69,
+        "24",
+        "#64748B",
+        "rgba(0, 0, 0, 0)",
+        4
+      ],
+      [
+        "நினைவு",
+        "false",
+        80,
+        69,
+        "24",
+        "#64748B",
+        "rgba(0, 0, 0, 0)",
+        4
+      ]
+    ],
+    "gap": 25,
+    "switches": null,
+    "stable": true,
+    "hit": [
+      "list",
+      "other",
+      "list"
+    ],
+    "voice": "0\nதமிழ் English 0\nsecond line\nஇயல்பு\nசெய்ய\nமீண்டும்\nகுறிப்பு\nநினைவு\nகுரல் உதவியாளர்\nமைக் பட்டனை அழுத்திப் பேசுங்க. ஒரு நிமிஷம் வரை பேசலாம்.\nரத்து செய்"
+  },
+  {
+    "dismissed": "ish 0\nsecond line\nஇயல்பு\nசெய்ய\nமீண்டும்\nகுறிப்பு\nநினைவு"
+  },
+  {
+    "l": "ta",
+    "i": 2,
+    "tabs": [
+      [
+        "செய்ய",
+        "false",
+        80,
+        69,
+        "24",
+        "#64748B",
+        "rgba(0, 0, 0, 0)",
+        4
+      ],
+      [
+        "மீண்டும்",
+        "false",
+        80,
+        69,
+        "24",
+        "#64748B",
+        "rgba(0, 0, 0, 0)",
+        4
+      ],
+      [
+        "குறிப்பு",
+        "true",
+        80,
+        69,
+        "24",
+        "#334E68",
+        "rgb(51, 78, 104)",
+        4
+      ],
+      [
+        "நினைவு",
+        "false",
+        80,
+        69,
+        "24",
+        "#64748B",
+        "rgba(0, 0, 0, 0)",
+        4
+      ]
+    ],
+    "gap": 25,
+    "switches": [
+      40,
+      20,
+      false,
+      true
+    ],
+    "stable": true,
+    "hit": [
+      "list",
+      "other",
+      "list"
+    ],
+    "voice": "0\nதமிழ் English 0\nsecond line\nமற்றவை\nசெய்ய\nமீண்டும்\nகுறிப்பு\nநினைவு\nகுரல் உதவியாளர்\nமைக் பட்டனை அழுத்திப் பேசுங்க. ஒரு நிமிஷம் வரை பேசலாம்.\nரத்து செய்"
+  },
+  {
+    "dismissed": "ish 0\nsecond line\nமற்றவை\nசெய்ய\nமீண்டும்\nகுறிப்பு\nநினைவு"
+  },
+  {
+    "l": "ta",
+    "i": 3,
+    "tabs": [
+      [
+        "செய்ய",
+        "false",
+        80,
+        69,
+        "24",
+        "#64748B",
+        "rgba(0, 0, 0, 0)",
+        4
+      ],
+      [
+        "மீண்டும்",
+        "false",
+        80,
+        69,
+        "24",
+        "#64748B",
+        "rgba(0, 0, 0, 0)",
+        4
+      ],
+      [
+        "குறிப்பு",
+        "false",
+        80,
+        69,
+        "24",
+        "#64748B",
+        "rgba(0, 0, 0, 0)",
+        4
+      ],
+      [
+        "நினைவு",
+        "true",
+        80,
+        69,
+        "24",
+        "#334E68",
+        "rgb(51, 78, 104)",
+        4
+      ]
+    ],
+    "gap": 25,
+    "switches": [
+      40,
+      20,
+      false,
+      true
+    ],
+    "stable": true,
+    "hit": [
+      "list",
+      "other",
+      "list"
+    ],
+    "voice": "line\n20/12/2026, 11:44:45 AM\nயிக்கம்\nசெய்ய\nமீண்டும்\nகுறிப்பு\nநினைவு\nகுரல் உதவியாளர்\nமைக் பட்டனை அழுத்திப் பேசுங்க. ஒரு நிமிஷம் வரை பேசலாம்.\nரத்து செய்"
+  },
+  {
+    "dismissed": "026, 11:44:45 AM\nயிக்கம்\nசெய்ய\nமீண்டும்\nகுறிப்பு\nநினைவு"
+  },
+  {
+    "back": "/"
+  },
+  {
+    "net": [
+      [
+        "preferences",
+        200,
+        4
+      ],
+      [
+        "todo?view=page&offset=0&limit=20",
+        200,
+        11
+      ],
+      [
+        "todo?view=page&offset=0&limit=20&sort=newest",
+        200,
+        10
+      ],
+      [
+        "repetitive-tasks?view=page&offset=0&limit=20",
+        200,
+        7
+      ],
+      [
+        "notes?view=page&offset=0&limit=20",
+        200,
+        14
+      ],
+      [
+        "reminders?view=page&offset=0&limit=20",
+        200,
+        4
+      ],
+      [
+        "preferences",
+        200,
+        3
+      ],
+      [
+        "todo?view=page&offset=0&limit=20&sort=newest",
+        200,
+        21
+      ],
+      [
+        "repetitive-tasks?view=page&offset=0&limit=20",
+        200,
+        5
+      ],
+      [
+        "notes?view=page&offset=0&limit=20",
+        200,
+        3
+      ],
+      [
+        "reminders?view=page&offset=0&limit=20",
+        200,
+        7
+      ],
+      [
+        "preferences",
+        200,
+        3
+      ],
+      [
+        "todo?view=page&offset=0&limit=20",
+        200,
+        15
+      ],
+      [
+        "todo?view=page&offset=0&limit=20&sort=newest",
+        200,
+        12
+      ],
+      [
+        "profile",
+        200,
+        3
+      ]
+    ],
+    "errors": []
+  }
+]

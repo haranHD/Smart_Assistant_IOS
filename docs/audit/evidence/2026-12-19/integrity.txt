@@ -1,0 +1,25 @@
+ duplicate_occurrence_groups 
+-----------------------------
+                           0
+(1 row)
+
+ orphan_occurrences 
+--------------------
+                  0
+(1 row)
+
+ orphan_links 
+--------------
+            0
+(1 row)
+
+ tamil_tasks 
+-------------
+           0
+(1 row)
+
+ language | length 
+----------+--------
+ en       |      8
+(1 row)
+

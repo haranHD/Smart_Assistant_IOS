@@ -1,0 +1,94 @@
+[
+  {
+    "text": "To-Do\nTask progress\n0 of 0 completed\n0%\nAdd\nNo tasks yet\nTo-Do\nRepetitive\nDetails\nReminder",
+    "controls": [
+      [
+        "heading",
+        "To-Do",
+        236,
+        42
+      ],
+      [
+        "button",
+        "Settings",
+        44,
+        44
+      ],
+      [
+        "progressbar",
+        "Task progress",
+        260,
+        10
+      ],
+      [
+        "INPUT",
+        "Search",
+        117,
+        44
+      ],
+      [
+        "button",
+        "Filter tasks, All",
+        44,
+        44
+      ],
+      [
+        "button",
+        "Add",
+        83,
+        46
+      ],
+      [
+        "button",
+        "Voice Assistant",
+        56,
+        56
+      ],
+      [
+        "tablist",
+        "To-Do\nRepetitive\nDetails\n",
+        320,
+        69
+      ],
+      [
+        "tab",
+        "To-Do",
+        80,
+        69
+      ],
+      [
+        "tab",
+        "Repetitive",
+        80,
+        69
+      ],
+      [
+        "tab",
+        "Details",
+        80,
+        69
+      ],
+      [
+        "tab",
+        "Reminder",
+        80,
+        69
+      ]
+    ]
+  },
+  {
+    "net": [
+      [
+        "preferences",
+        200,
+        5
+      ],
+      [
+        "todo?view=page&offset=0&limit=20&sort=newest",
+        200,
+        90
+      ]
+    ],
+    "errors": []
+  }
+]

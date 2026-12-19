@@ -1,0 +1,1 @@
+{"success":true,"data":{"text":"This is a microphone test. Please remember to buy milk tomorrow morning.","detectedLanguage":"en","languageProbability":0.9974983334541321,"audioDurationSeconds":5.5576875,"processingTimeMs":3581},"meta":{"requestId":"cf9d846a-cab1-4d3e-9769-2c772c38687b","timestamp":"2026-12-18T05:53:07.190Z"}}

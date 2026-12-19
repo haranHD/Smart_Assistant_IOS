@@ -1,0 +1,40 @@
+interactive proxy ms /settings 900
+route {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+Settings
+AD
+Audit Demo
+Personal profile
+Preferences
+Language
+English
+Notifications
+interactive proxy ms /settings/profile 801
+route-profile {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+Profile
+AD
+Audit Demo
+Personal profile
+Full name
+Audit Demo
+Email
+Not added
+Langua
+interactive proxy ms /settings/edit 802
+route-edit {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+Edit profile
+AD
+Choose photo
+Only on this device • JPEG or PNG up to 5 MB
+Full nam
+interactive proxy ms / 806
+submitted synthetic title Initial
+unsent {"overflow":0,"tabs":[[93.75,72,"true"],[93.75,72,"false"],[93.75,72,"false"],[93.75,72,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+edit while saving Later edit
+closed {"overflow":0,"tabs":[[93.75,72,"true"],[93.75,72,"false"],[93.75,72,"false"],[93.75,72,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+fields after success 0
+interactive proxy ms /details 824
+details-audit {"overflow":0,"tabs":[[93.75,72,"false"],[93.75,72,"false"],[93.75,72,"true"],[93.75,72,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+interactive proxy ms /reminders 819
+time-only {"overflow":0,"tabs":[[93.75,72,"false"],[93.75,72,"false"],[93.75,72,"false"],[93.75,72,"true"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+interactive proxy ms /not-a-route 808
+missing-route {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}

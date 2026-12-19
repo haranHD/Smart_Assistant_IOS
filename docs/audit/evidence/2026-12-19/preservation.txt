@@ -1,0 +1,1 @@
+150 inventoried files checked. Changed or missing: []. Mobile git status identical: True. Root has no .git. Loopback ports 4187, 8188 and 56789 shut down after testing.

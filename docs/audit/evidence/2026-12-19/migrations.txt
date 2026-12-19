@@ -1,0 +1,28 @@
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "postgres", schema "public" at "127.0.0.1:56789"
+
+3 migrations found in prisma/migrations
+
+Applying migration `202612170001_planner`
+Applying migration `202612170002_profile`
+Applying migration `202612170003_continuous`
+
+The following migration(s) have been applied:
+
+migrations/
+  +- 202612170001_planner/
+    +- migration.sql
+  +- 202612170002_profile/
+    +- migration.sql
+  +- 202612170003_continuous/
+    +- migration.sql
+      
+All migrations have been successfully applied.
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "postgres", schema "public" at "127.0.0.1:56789"
+
+3 migrations found in prisma/migrations
+
+Database schema is up to date!

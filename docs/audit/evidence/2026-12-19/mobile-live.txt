@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 D:/NavaNala/20260384/Smart_NotePad_IOS/apps/mobile
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  11:52:09
+   Duration  1.55s (import 60%, tests 26%, transform 13%)
+

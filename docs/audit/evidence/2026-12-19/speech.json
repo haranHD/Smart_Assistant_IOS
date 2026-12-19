@@ -1,0 +1,119 @@
+[
+  {
+    "success": true,
+    "data": {
+      "ready": true,
+      "loadMs": 1933
+    },
+    "meta": {
+      "requestId": "53cb2090-16ab-47cb-9cc8-f48a1ffbf04b",
+      "timestamp": "2026-12-19T06:18:53.940Z"
+    }
+  },
+  [
+    "silent",
+    "422",
+    {
+      "success": false,
+      "error": {
+        "code": "NO_SPEECH",
+        "message": "Voice request failed",
+        "requestId": "3224190c-1525-4d1e-b989-86e40e06608c",
+        "timestamp": "2026-12-19T06:18:54.011Z"
+      }
+    }
+  ],
+  [
+    "long",
+    "413",
+    {
+      "success": false,
+      "error": {
+        "code": "TOO_LONG",
+        "message": "Voice request failed",
+        "requestId": "c0dbf79a-3d1f-4c07-a4ca-3230456c179f",
+        "timestamp": "2026-12-19T06:18:54.086Z"
+      }
+    }
+  ],
+  [
+    "invalid",
+    "415",
+    {
+      "success": false,
+      "error": {
+        "code": "INVALID_AUDIO",
+        "message": "Voice request failed",
+        "requestId": "d6be6323-5db5-4f45-91d2-44ea8ce8e8c5",
+        "timestamp": "2026-12-19T06:18:54.125Z"
+      }
+    }
+  ],
+  [
+    "noise",
+    "422",
+    {
+      "success": false,
+      "error": {
+        "code": "NO_SPEECH",
+        "message": "Voice request failed",
+        "requestId": "1609900f-6b6a-4815-ab65-d0b5960dbb8c",
+        "timestamp": "2026-12-19T06:18:55.870Z"
+      }
+    }
+  ],
+  [
+    "english",
+    "200",
+    {
+      "success": true,
+      "data": {
+        "text": "Remember to buy milk tomorrow morning",
+        "detectedLanguage": "en",
+        "languageProbability": null,
+        "audioDurationSeconds": 2.803,
+        "processingTimeMs": 1502
+      },
+      "meta": {
+        "requestId": "e11f6830-f4d4-4c38-9e9d-8a62093281f2",
+        "timestamp": "2026-12-19T06:18:57.419Z"
+      }
+    }
+  ],
+  [
+    "tamil",
+    "200",
+    {
+      "success": true,
+      "data": {
+        "text": "הי, இன்னுக்கு உங்களுக்கு மூன்னு தாத்த்கும் இரண்டு, உங்களுக்கு அடுத்த மீட்டிங்க பாட்டுSTAGE10 homeownersapyshop. முடிக்காது தாத்தக்கை நீங்கள் எப்போ வேண்டாலும் போங்களைBLESHET",
+        "detectedLanguage": "ta",
+        "languageProbability": null,
+        "audioDurationSeconds": 17.0830625,
+        "processingTimeMs": 50601
+      },
+      "meta": {
+        "requestId": "39863170-3122-4b25-9019-f6da8b61dc56",
+        "timestamp": "2026-12-19T06:20:28.433Z"
+      }
+    }
+  ],
+  [
+    "mixed-auto",
+    "200",
+    {
+      "success": true,
+      "data": {
+        "text": "ஹாய், இன்று உங்களுக்கு மூன்று தாஸ்க்கும் இரண்டு ரிமைந்தரம் இருக்கிறது. உங்கள் அடுத்த மீட்டங்கள் காலப் பத்து மணிக்கிறது. முடிக்காத தாஸ்க்கை நீங்கள் எப்போ வேண்டாலும் செய்க்கலாம். புதிதாக ஒரு தாஸ்க்க ஏட்டுப் பண்ணோன்ன்னா, மாய்க் பட்டனை அழுத்தியுச் சொல்லுங்களே. நான் தாச்க்கலித்தில் செய்வு செய்வு செய்வு செல்கிறேன்",
+        "detectedLanguage": "ta",
+        "languageProbability": 0.998865008354187,
+        "audioDurationSeconds": 17.0830625,
+        "processingTimeMs": 67041
+      },
+      "meta": {
+        "requestId": "18f0b660-ded3-44b1-848b-1f19d2d6b890",
+        "timestamp": "2026-12-19T06:21:35.522Z"
+      }
+    }
+  ]
+]

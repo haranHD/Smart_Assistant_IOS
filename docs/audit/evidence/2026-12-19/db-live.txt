@@ -1,0 +1,52 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 D:/NavaNala/20260384/Smart_NotePad_IOS/apps/api
+
+ ✓ tests/integration/account.test.ts > rejects owner reassignment, blank names, invalid email, language and empty writes 121ms
+ ✓ tests/integration/account.test.ts > persists a Unicode profile and shared preferences across new app instances 166ms
+ ✓ tests/integration/health.routes.test.ts > Health API integration > GET /api/v1/health returns 200 OK 28ms
+ ✓ tests/integration/health.routes.test.ts > Health API integration > GET /api/v1/health/ready returns 200 when PostgreSQL is reachable 5ms
+ ✓ tests/integration/health.routes.test.ts > Health API integration > GET /api/v1/health/ready returns 503 when PostgreSQL is unreachable 6ms
+ ✓ tests/integration/health.routes.test.ts > Health API integration > returns standardized 404 JSON for unknown routes 5ms
+ ✓ tests/integration/health.routes.test.ts > isolates bounded probe traffic from the planner budget 16ms
+ ✓ tests/integration/database-errors.test.ts > sanitizes P2000 as 400 22ms
+ ✓ tests/integration/database-errors.test.ts > sanitizes P2011 as 400 3ms
+ ✓ tests/integration/database-errors.test.ts > sanitizes P2025 as 404 3ms
+ ✓ tests/integration/database-errors.test.ts > sanitizes P2002 as 409 2ms
+ ✓ tests/integration/database-errors.test.ts > sanitizes P2003 as 409 2ms
+ ✓ tests/integration/database-errors.test.ts > sanitizes P2034 as 409 2ms
+ ✓ tests/integration/database-errors.test.ts > sanitizes P1001 as 503 2ms
+ ✓ tests/integration/database-errors.test.ts > sanitizes P2024 as 503 2ms
+ ✓ tests/integration/database-errors.test.ts > sanitizes P9999 as 500 3ms
+ ✓ tests/integration/voice.test.ts > validates multipart and forwards only the speech contract 51ms
+ ✓ tests/unit/recurrence.test.ts > clamps to month end and returns to anchor 1ms
+ ✓ tests/unit/recurrence.test.ts > resolves local midnight and DST gaps 12ms
+ ✓ tests/unit/recurrence.test.ts > keeps future intervals independent of occurrence completion 0ms
+ ✓ tests/integration/openapi.test.ts > serves guarded voice contracts in development only 29ms
+ ✓ tests/integration/openapi.test.ts > documents only effective query parameters for each list 1ms
+ ✓ tests/unit/env.schema.test.ts > parseEnv > parses valid environment configuration with defaults 3ms
+ ✓ tests/unit/env.schema.test.ts > parseEnv > throws when DATABASE_URL is missing 1ms
+ ✓ tests/unit/env.schema.test.ts > parseEnv > throws when DATABASE_URL is not a PostgreSQL URL 0ms
+ ✓ tests/unit/health.service.test.ts > HealthService > returns liveness metadata 4ms
+ ✓ tests/unit/health.service.test.ts > HealthService > reports ready when database ping succeeds 0ms
+ ✓ tests/unit/health.service.test.ts > HealthService > reports not ready when database ping fails 0ms
+ ✓ tests/integration/planner-page.test.ts > paged To-Do preserves totals, stable duplicate titles, filters and rollover 363ms
+ ✓ tests/integration/planner-page.test.ts > parallel disjoint searches do not block on unrelated owner schedules 96ms
+ ✓ tests/integration/planner-page.test.ts > GET pages are opt-in and validate query options 93ms
+ ✓ tests/integration/planner.test.ts > tasks persist, filter, restore and delete 150ms
+ ✓ tests/integration/planner.test.ts > recurrence stays unique and keeps history 385ms
+ ✓ tests/integration/planner.test.ts > long bilingual notes round trip, pin and search 43ms
+ ✓ tests/integration/planner.test.ts > reminder links, changes, status and cascade 50ms
+ ✓ tests/integration/planner.test.ts > validates fields, ownership and recurring reminder relationships 32ms
+ ✓ tests/integration/planner.test.ts > continuous tasks carry one pending row, then reset at Kolkata midnight across reconnects 458ms
+
+ Test Files  10 passed (10)
+      Tests  37 passed (37)
+   Start at  11:51:57
+   Duration  11.62s (import 72%, tests 23%, transform 4%, worker 1%)
+
+    Isolate  10 workers spawned · ~195ms startup each (spawn + environment, per file)
+             at least ~1.76s faster with isolate: false — reuses workers across files instead of one per file
+

@@ -1,0 +1,62 @@
+interactive proxy ms / 706
+en-375x667 {"overflow":0,"tabs":[[93.75,72,"true"],[93.75,72,"false"],[93.75,72,"false"],[93.75,72,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+en-375x812 {"overflow":0,"tabs":[[93.75,72,"true"],[93.75,72,"false"],[93.75,72,"false"],[93.75,72,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+en-390x844 {"overflow":0,"tabs":[[97.5,72,"true"],[97.5,72,"false"],[97.5,72,"false"],[97.5,72,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+en-402x874 {"overflow":0,"tabs":[[100.5,72,"true"],[100.5,72,"false"],[100.5,72,"false"],[100.5,72,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+en-430x932 {"overflow":0,"tabs":[[107.5,72,"true"],[107.5,72,"false"],[107.5,72,"false"],[107.5,72,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+tab 1 /repetitive 383
+en-tab1 {"overflow":0,"tabs":[[93.75,72,"false"],[93.75,72,"true"],[93.75,72,"false"],[93.75,72,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+tab 2 /details 364
+en-tab2 {"overflow":0,"tabs":[[93.75,72,"false"],[93.75,72,"false"],[93.75,72,"true"],[93.75,72,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+tab 3 /reminders 383
+en-tab3 {"overflow":0,"tabs":[[93.75,72,"false"],[93.75,72,"false"],[93.75,72,"false"],[93.75,72,"true"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+tab 0 / 387
+en-tab0 {"overflow":0,"tabs":[[93.75,72,"true"],[93.75,72,"false"],[93.75,72,"false"],[93.75,72,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+interactive proxy ms / 359
+ta-375x667 {"overflow":0,"tabs":[[93.75,90,"true"],[93.75,90,"false"],[93.75,90,"false"],[93.75,90,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+ta-375x812 {"overflow":0,"tabs":[[93.75,90,"true"],[93.75,90,"false"],[93.75,90,"false"],[93.75,90,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+ta-390x844 {"overflow":0,"tabs":[[97.5,73,"true"],[97.5,73,"false"],[97.5,73,"false"],[97.5,73,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+ta-402x874 {"overflow":0,"tabs":[[100.5,73,"true"],[100.5,73,"false"],[100.5,73,"false"],[100.5,73,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+ta-430x932 {"overflow":0,"tabs":[[107.5,73,"true"],[107.5,73,"false"],[107.5,73,"false"],[107.5,73,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+tab 1 /repetitive 400
+ta-tab1 {"overflow":0,"tabs":[[93.75,90,"false"],[93.75,90,"true"],[93.75,90,"false"],[93.75,90,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+tab 2 /details 374
+ta-tab2 {"overflow":0,"tabs":[[93.75,90,"false"],[93.75,90,"false"],[93.75,90,"true"],[93.75,90,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+tab 3 /reminders 358
+ta-tab3 {"overflow":0,"tabs":[[93.75,90,"false"],[93.75,90,"false"],[93.75,90,"false"],[93.75,90,"true"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+tab 0 / 385
+ta-tab0 {"overflow":0,"tabs":[[93.75,90,"true"],[93.75,90,"false"],[93.75,90,"false"],[93.75,90,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+skipped  Error
+skipped /profile Error
+skipped /edit Error
+interactive proxy ms /settings/tasks 581
+settings-tasks {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+interactive proxy ms /settings/notifications 338
+settings-notifications {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+interactive proxy ms /settings/language 299
+settings-language {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+switched ta
+switched {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+skipped /privacy TimeoutError
+skipped /about TimeoutError
+interactive proxy ms /settings/help 542
+settings-help {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+interactive proxy ms /repetitive 341
+add-repetitive {"overflow":0,"tabs":[[93.75,72,"false"],[93.75,72,"true"],[93.75,72,"false"],[93.75,72,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+interactive proxy ms /details 369
+add-details {"overflow":0,"tabs":[[93.75,72,"false"],[93.75,72,"false"],[93.75,72,"true"],[93.75,72,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+interactive proxy ms /reminders 270
+add-reminders {"overflow":0,"tabs":[[93.75,72,"false"],[93.75,72,"false"],[93.75,72,"false"],[93.75,72,"true"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+interactive proxy ms / 244
+add-task {"overflow":0,"tabs":[[93.75,72,"true"],[93.75,72,"false"],[93.75,72,"false"],[93.75,72,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+failure 400 2 Audit
+failure 404 2 Audit
+failure 409 2 Audit
+failure 429 2 Audit
+failure 500 2 Audit
+interactive proxy ms / 352
+voice {"overflow":0,"tabs":[[93.75,72,"true"],[93.75,72,"false"],[93.75,72,"false"],[93.75,72,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+mic-denied {"overflow":0,"tabs":[[93.75,72,"true"],[93.75,72,"false"],[93.75,72,"false"],[93.75,72,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+interactive proxy ms / 224
+large 5 300
+search ms 134

@@ -1,0 +1,14 @@
+const fs=require('fs'),crypto=require('crypto'),{createRequire}=require('module')
+const api=createRequire(process.cwd()+'/apps/api/package.json')
+api('dotenv').config({path:'apps/api/.env',quiet:true})
+const db=new (api('@prisma/client').PrismaClient)()
+const hash=s=>crypto.createHash('sha256').update(s).digest('hex')
+const paths=['apps/api/src','apps/api/prisma','apps/mobile/src','apps/mobile/app','services/speech-engine/app','packages'].flatMap(p=>fs.readdirSync(p,{recursive:true}).filter(f=>!/node_modules|dist|cache/.test(f)&&/\.(ts|tsx|json|py|sql|prisma)$/.test(f)).map(f=>p+'/'+f)).concat(['apps/api/.env','apps/mobile/.env','apps/mobile/app.config.ts','apps/api/package.json','apps/mobile/package.json','pnpm-lock.yaml','.env']).sort()
+console.log('source/config',paths.length,hash(paths.map(p=>hash(fs.readFileSync(p))).join()))
+;(async()=>{for(const k of ['task','recurringTask','recurringTaskOccurrence','note','reminder','userPreference']){
+const rows=await db[k].findMany({orderBy:{id:'asc'}})
+console.log(k,rows.length,hash(JSON.stringify(rows)))
+}
+console.log('active rules',await db.recurringTask.count({where:{deletedAt:null}}))
+console.log('foreign keys',await db.$queryRawUnsafe("SELECT count(*)::int AS total, count(*) filter(where not convalidated)::int AS invalid FROM pg_constraint WHERE contype='f' AND connamespace='public'::regnamespace"))
+})().finally(()=>db.$disconnect())

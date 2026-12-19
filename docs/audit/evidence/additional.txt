@@ -1,0 +1,59 @@
+skipped  page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at http://localhost:19006/settings
+Call log:
+[2m  - navigating to "http://localhost:19006/settings", waiting unt
+skipped /profile page.goto: Navigation to "http://localhost:19006/settings/profile" is interrupted by another navigation to "chrome-error://chromewebdata/"
+Call log:
+[2m  - nav
+skipped /edit page.goto: Navigation to "http://localhost:19006/settings/edit" is interrupted by another navigation to "http://localhost:19006/settings/profile"
+Call log:
+[2m
+interactive proxy ms /settings/tasks 948
+route-tasks {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+Task preferences
+Priority for new tasks
+Low
+Normal
+High
+Default To-Do view
+All
+Pen
+interactive proxy ms /settings/notifications 812
+route-notifications {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+Notifications
+Reminder alerts
+System permission
+iOS app required
+Turning alerts of
+interactive proxy ms /settings/language 853
+route-language {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+Language
+Language
+English
+தமிழ்
+Choose the interface language. User-created notes 
+switched ta
+switched {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+interactive proxy ms /settings/privacy 808
+route-privacy {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+Privacy information
+Where your information lives
+Your profile, preferences, tasks,
+interactive proxy ms /settings/about 853
+route-about {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+About
+Smart Note Assistant
+Manage tasks, routines, notes and reminders in English 
+interactive proxy ms /settings/help 818
+route-help {"overflow":0,"tabs":[],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+Help & support
+How do I add a task?
+How do I set up a routine?
+What happens when I
+interactive proxy ms / 847
+edit while saving Later edit
+fields after success 0
+interactive proxy ms /details 809
+details-audit {"overflow":0,"tabs":[[93.75,72,"false"],[93.75,72,"false"],[93.75,72,"true"],[93.75,72,"false"]],"clipped":0,"fonts":["Inter_400Regular","Inter_500Medium","Inter_600SemiBold","Inter_700Bold"]}
+Error page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at http://localhost:19006/not-a-route
+Call log:
+[2m  - navigating to "http://localhost:19006/not-a-route", waiting until "load"[22m

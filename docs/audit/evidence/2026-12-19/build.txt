@@ -1,0 +1,12 @@
+exit 0
+
+ Error: Unable to deserialize cloned data.
+iOS Bundled 27640ms 
+node_modules\.pnpm\expo-router@58.1.1_9d8878aaa187d3604b07b4c13467c05f\node_modules\expo-router\entry.js (3938 modules)
+λ Bundled 11204ms node_modules\.pnpm\@expo+router-server@58.0.28_da4915d3389bdca13699bf1e53e8b828\node_modules\@expo\ro
+uter-server\node\render.js (3898 modules)
+Web Bundled 11668ms 
+node_modules\.pnpm\expo-router@58.1.1_9d8878aaa187d3604b07b4c13467c05f\node_modules\expo-router\entry.js (3578 modules)
+› Static routes (19):
+
+

@@ -1,0 +1,36 @@
+{
+  "name": "smart-note-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Smart Note Assistant — Bilingual (Tamil/English) iOS productivity monorepo",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev:api": "pnpm --filter @smart-note/api dev",
+    "dev:mobile": "pnpm --filter mobile start",
+    "build:packages": "pnpm --filter \"./packages/*\" build",
+    "build:api": "pnpm --filter @smart-note/api build",
+    "build": "pnpm build:packages && pnpm build:api",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "pnpm --filter @smart-note/api test && pnpm --filter mobile test",
+    "db:generate": "pnpm --filter @smart-note/api db:generate",
+    "db:validate": "pnpm --filter @smart-note/api db:validate",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.0.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}

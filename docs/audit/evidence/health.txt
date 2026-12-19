@@ -1,0 +1,28 @@
+http://localhost:8081/status 200 63 ms undefined packager-status:running
+http://localhost:4000/api/v1/health 200 5 ms "1000-in-15min"; q=1000; w=900 {"success":true,"data":{"status":"ok","service":"smart-note-assistant-api","version":"0.1.0","environment":"development","uptimeSeconds":590.42,"timestamp":"2026-12-18T05:52:30.380Z"},"meta":{"requestId":"46a070e2-06c7-4a4d-8529-da57e30e8e9a","timestamp":"2026-12-18T05:52:30.380Z"}}
+http://localhost:4000/api/v1/health/ready 200 6 ms "1000-in-15min"; q=1000; w=900 {"success":true,"data":{"status":"ok","service":"smart-note-assistant-api","timestamp":"2026-12-18T05:52:30.386Z","checks":{"database":{"status":"connected","latencyMs":2}}},"meta":{"requestId":"960e83db-4a78-4566-b330-6f9fa71af9f3","timestamp":"2026-12-18T05:52:30.386Z"}}
+http://localhost:4000/api/v1/voice/health 200 54 ms "1000-in-15min"; q=1000; w=900 {"success":true,"data":{"ready":true,"loadMs":1431},"meta":{"requestId":"602db4c2-acd8-4517-9aa5-88ab207446f9","timestamp":"2026-12-18T05:52:30.441Z"}}
+http://127.0.0.1:8001/health 200 21 ms undefined {"ready":true,"loadMs":1431}
+http://127.0.0.1:8001/health/ready 200 25 ms undefined {"ready":true,"loadMs":1431}
+http://localhost:4000/api/v1/docs.json 200 3 ms "1000-in-15min"; q=1000; w=900 [
+  '/api/v1/tasks',
+  '/api/v1/tasks/{id}',
+  '/api/v1/tasks/{id}/status',
+  '/api/v1/repetitive-tasks',
+  '/api/v1/repetitive-tasks/{id}',
+  '/api/v1/repetitive-tasks/{id}/status',
+  '/api/v1/repetitive-tasks/{id}/occurrences',
+  '/api/v1/repetitive-tasks/{id}/occurrences/{occurrenceId}/status',
+  '/api/v1/notes',
+  '/api/v1/notes/{id}',
+  '/api/v1/notes/{id}/pin',
+  '/api/v1/reminders',
+  '/api/v1/reminders/{id}',
+  '/api/v1/reminders/{id}/status',
+  '/api/v1/profile',
+  '/api/v1/preferences',
+  '/api/v1/todo',
+  '/api/v1/health',
+  '/api/v1/health/ready'
+]
+http://localhost:4000/docs.json 404 3 ms "1000-in-15min"; q=1000; w=900 {"success":false,"error":{"code":"NOT_FOUND","message":"Route not found: GET /docs.json","requestId":"f739eb58-9ef0-4c85-8076-186de52f6d7e","timestamp":"2026-12-18T05:52:30.493Z"}}

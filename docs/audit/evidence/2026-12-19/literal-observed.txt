@@ -1,0 +1,9 @@
+35 []
+tasks  10
+tasks view=page& 0
+notes  9
+notes view=page& 0
+reminders  9
+reminders view=page& 0
+repetitive-tasks  9
+repetitive-tasks view=page& 0

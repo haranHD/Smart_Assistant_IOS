@@ -1,0 +1,9 @@
+export const shadows = {
+  voiceAction: {
+    shadowColor: '#172C42',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.18,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+} as const;

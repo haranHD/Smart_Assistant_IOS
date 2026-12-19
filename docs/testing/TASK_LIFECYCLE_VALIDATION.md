@@ -1,0 +1,45 @@
+# Task lifecycle validation
+
+18 December 2026 • Windows • Local PostgreSQL 19 on localhost port 55432 • Express on port 4000
+
+## Behavior and scope
+
+Normal tasks already used persistent records. The earlier repeat form required scheduling details and the unified query considered a window of calendar dates. Multiple due dates could produce multiple pending entries. Completion on a later day needed to account for when the user actually finished the task.
+
+Normal tasks now appear in All regardless of age or status until confirmed deletion. Checking or restoring changes the task itself. The existing optional filters, saved filter preference and search still narrow the view. Creating a task clears search and selects All on that screen.
+
+New mobile repeats have a title, optional description, priority and a short daily repetition explanation in English or Tamil. The app supplies the device timezone. Reminder time controls remain in Reminder. The task palette is scoped to To-Do and Repetitive. Navigation and the other screens retain their existing colors. Checking an occurrence leaves the parent active. Opening its title edits the parent in Repetitive.
+
+## Database and API
+
+Migration 202612170003_continuous adds continuous (default false) and nullable deleted_at to recurring_tasks. All three migrations were current. No database reset or conversion ran. Before migration the local database contained one normal task and no recurring rules, occurrences or reminders. Existing explicit schedules retain their original fields and calendar logic. Converting any legacy daily, weekly, monthly or custom schedules requires a separate product decision. The simplified editor preserves their scheduling fields and legacy pause controls remain available.
+
+- POST /api/v1/repetitive-tasks defaults to continuous daily repetition with no end date. The transaction creates the parent and first occurrence together. Explicit legacy schedules remain supported. The server uses its timezone if a client omits the zone.
+- GET /api/v1/todo combines normal tasks and the current applicable occurrence per active rule. Each row carries source, stable sourceId and the actionable id. No normal task is inserted for repeats.
+- A continuous rule reuses the latest pending row regardless of age. A completed row stays visible through its completion date in the stored zone. The first request on a later local day creates one pending occurrence without filling missed days. Legacy rules use their existing schedule for the current day.
+- The unified query locks active parent rows in ID order before reading state. Creation uses the existing unique pair of recurringTaskId and occurrenceKey with conflict skipping. Status writes, deletion and reminder attachment lock the same parent. Stale occurrence writes return HTTP 409. Repeating a status write for a current row preserves its completion time.
+- PATCH /api/v1/repetitive-tasks/:id/occurrences/:occurrenceId/status changes only the current occurrence. History remains in PostgreSQL. DELETE on the parent archives it and removes linked reminders in one transaction. The confirmation explains removal from both lists and cancellation. Archived parents are excluded from active reads and future generation.
+- The client refreshes To-Do on mount, foreground, local midnight and manual refresh, with a two-minute fallback. Successful mutations invalidate affected TanStack queries. The client locks submissions while saving, reports failures and reconciles scheduled notifications against persisted reminders.
+
+## Executed checks
+
+| Check                         | Result                                                                                                                                                                                                                                                                                                                                |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PostgreSQL and Prisma         | Readiness returned connected. Migration status was up to date.                                                                                                                                                                                                                                                                        |
+| API tests with PLANNER_TEST=1 | 21 passed across 6 files using the local database for integration tests.                                                                                                                                                                                                                                                              |
+| Normal task lifecycle         | Verified immediate visibility only in To-Do, pending over midnight and several days, completed across days, restore and delete.                                                                                                                                                                                                       |
+| Daily lifecycle               | Verified immediate parent and occurrence, stable pending ID over missed days, late completion, same-day restore, active parent, stale write rejection, history preservation, deletion and no regeneration.                                                                                                                            |
+| Time and concurrency          | Used a controlled Date clock around 18:30 UTC in Asia/Kolkata. Six parallel reads after midnight returned identical results. Subsequent inactivity produced only one current row. Existing DST, weekly, monthly and custom interval tests passed.                                                                                     |
+| Restart                       | Verified after Prisma disconnect, browser reload and separate fresh Node processes reading the same PostgreSQL occurrence across completion.                                                                                                                                                                                          |
+| Other API regressions         | Bilingual notes CRUD and pinning, reminder CRUD and linked removal, profile and preference persistence, validation and health checks passed.                                                                                                                                                                                          |
+| Mobile with PLANNER_LIVE=1    | 13 passed across 5 files including Axios requests to local Express, form validation, English and Tamil switching, light palettes and simulated notification reconciliation. The palette test now renders the hook inside React.                                                                                                       |
+| Edge at 390 × 844             | Used the exported web app with the real API. Created both task types, checked daily form text and absence of scheduling controls, completed both, measured line-through and #8A8F98 on both titles, reloaded, restored the normal task and confirmed both deletions. Opened all four tabs. Used a mixed Tamil and English task title. |
+| Build                         | Workspace TypeScript, ESLint, API compilation and Expo iOS Hermes and web export passed.                                                                                                                                                                                                                                              |
+
+Live checks used a loopback API override without changing the mobile environment file. Temporary live tasks were removed through the API. Four soft-deleted test parents and their history remain outside active lists. The original normal task was retained.
+
+A final readiness recheck after the live tests returned HTTP 429. The local request quota of 100 per 15 minutes was exhausted. At 10:00 IST the retry window pointed to approximately 10:12 IST. A direct Prisma count still succeeded with one normal task, zero active repeats and zero reminders. The running development server and rate limit settings were left intact.
+
+## Limitations
+
+Physical iPhone visual checks, native foreground timing and actual notification delivery or cancellation remain unverified. Notification tests use mocked Expo calls. The midnight test advances the backend clock. No overnight device session was performed. Daily boundaries follow the timezone captured at creation, including its daylight saving rules. Travel does not automatically change an existing rule's timezone. The query serializes active parent reads per owner and has not been load-tested on large accounts.

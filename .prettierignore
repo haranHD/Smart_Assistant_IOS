@@ -1,0 +1,25 @@
+node_modules
+dist
+build
+.expo
+.turbo
+coverage
+*.tsbuildinfo
+apps/api/prisma/migrations
+apps/mobile/scripts
+apps/mobile/assets
+pnpm-lock.yaml
+pnpm-workspace.yaml
+agentic-workflow
+CLAUDE.md
+HANDOFF.md
+
+# Local Python environments and generated speech data
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+services/speech-engine/models/
+services/speech-engine/samples/

@@ -1,0 +1,9 @@
+get /  health.routes.ts
+get /ready  health.routes.ts
+get /todo  routes.ts
+get /profile  account.routes.ts
+get /preferences  account.routes.ts
+patch /profile  account.routes.ts
+patch /preferences  account.routes.ts
+get /health  voice.routes.ts
+post /transcribe  voice.routes.ts

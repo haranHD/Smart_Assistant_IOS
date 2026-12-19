@@ -1,0 +1,696 @@
+[
+  {
+    "l": "en",
+    "text": "Settings\nSet up your profile\nPersonal profile\nPreferences\nLanguage\nEnglish\nNotifications\nOn\nTask preferences\nVoice Assistant\nVoice input\nEnglish\nதமிழ்\n✓ Auto\nSpoken responses\n✓ English\nதமிழ்\nNo compatible voice available. Check device speech settings and retry.\nPlayback speed\n0.75×\n✓ 1×\n1.25×\nMicrophone · Allowed\nCheck voices and permission\nPrivacy & security\nPrivacy information\nSupport & information\nHelp & support\nA",
+    "controls": [
+      [
+        "link",
+        "(tabs), back",
+        30,
+        30
+      ],
+      [
+        "heading",
+        "Settings",
+        97,
+        34
+      ],
+      [
+        "button",
+        "Set up your profile\nPerso",
+        288,
+        78
+      ],
+      [
+        "button",
+        "Language\nEnglish",
+        288,
+        54
+      ],
+      [
+        "button",
+        "Notifications\nOn",
+        288,
+        54
+      ],
+      [
+        "button",
+        "Task preferences",
+        288,
+        54
+      ],
+      [
+        "button",
+        "English",
+        85,
+        47
+      ],
+      [
+        "button",
+        "தமிழ்",
+        79,
+        47
+      ],
+      [
+        "button",
+        "Auto",
+        83,
+        46
+      ],
+      [
+        "switch",
+        "Spoken responses",
+        40,
+        20
+      ],
+      [
+        "button",
+        "English",
+        102,
+        47
+      ],
+      [
+        "button",
+        "தமிழ்",
+        79,
+        47
+      ],
+      [
+        "button",
+        "0.75×",
+        74,
+        46
+      ],
+      [
+        "button",
+        "1×",
+        65,
+        46
+      ],
+      [
+        "button",
+        "1.25×",
+        72,
+        46
+      ],
+      [
+        "button",
+        "Check voices and permission",
+        256,
+        46
+      ],
+      [
+        "button",
+        "Privacy information",
+        288,
+        54
+      ],
+      [
+        "button",
+        "Help & support",
+        288,
+        54
+      ],
+      [
+        "button",
+        "About",
+        288,
+        54
+      ]
+    ]
+  },
+  {
+    "l": "ta",
+    "text": "அமைப்புகள்\nசுயவிவரத்தை அமைக்கவும்\nதனிப்பட்ட சுயவிவரம்\nவிருப்பங்கள்\nமொழி\nதமிழ்\nஅறிவிப்புகள்\nயிக்கம்\nபணி விருப்பங்கள்\nகுரல் உதவியாளர்\nகுரல் உள்ளீடு\nEnglish\nதமிழ்\n✓ தானாக\nகுரல் வெளியீடு\n✓ English\nதமிழ்\nMicrosoft David - English (United States) · en-US\nMicrosoft Mark - English (United States) · en-US\nMicrosoft Zira - English (United States) · en-US\nபேச்சு வேகம்\n0.75×\n✓ 1×\n1.25×\nஒலிவாங்கி · அனுமதிக்கப்பட்டது\nகுரல்கள் மற்ற",
+    "controls": [
+      [
+        "link",
+        "(tabs), back",
+        30,
+        30
+      ],
+      [
+        "heading",
+        "அமைப்புகள்",
+        193,
+        39
+      ],
+      [
+        "button",
+        "சுயவிவரத்தை அமைக்கவும்\nதன",
+        288,
+        123
+      ],
+      [
+        "button",
+        "மொழி\nதமிழ்",
+        288,
+        54
+      ],
+      [
+        "button",
+        "அறிவிப்புகள்\nயிக்கம்",
+        288,
+        54
+      ],
+      [
+        "button",
+        "பணி விருப்பங்கள்",
+        288,
+        54
+      ],
+      [
+        "button",
+        "English",
+        85,
+        47
+      ],
+      [
+        "button",
+        "தமிழ்",
+        79,
+        47
+      ],
+      [
+        "button",
+        "தானாக",
+        116,
+        47
+      ],
+      [
+        "switch",
+        "குரல் வெளியீடு",
+        40,
+        20
+      ],
+      [
+        "button",
+        "English",
+        102,
+        47
+      ],
+      [
+        "button",
+        "தமிழ்",
+        79,
+        47
+      ],
+      [
+        "button",
+        "Microsoft David - English (United States) · en-US",
+        256,
+        68
+      ],
+      [
+        "button",
+        "Microsoft Mark - English (United States) · en-US",
+        256,
+        68
+      ],
+      [
+        "button",
+        "Microsoft Zira - English (United States) · en-US",
+        256,
+        68
+      ],
+      [
+        "button",
+        "0.75×",
+        74,
+        46
+      ],
+      [
+        "button",
+        "1×",
+        65,
+        46
+      ],
+      [
+        "button",
+        "1.25×",
+        72,
+        46
+      ],
+      [
+        "button",
+        "குரல்கள் மற்றும் அனுமதி சரிபார்க்கவும்",
+        256,
+        70
+      ],
+      [
+        "button",
+        "தனியுரிமை விவரங்கள்",
+        288,
+        70
+      ],
+      [
+        "button",
+        "உதவி மற்றும் ஆதரவு",
+        288,
+        54
+      ],
+      [
+        "button",
+        "செயலி பற்றி",
+        288,
+        54
+      ]
+    ]
+  },
+  {
+    "p": "profile",
+    "text": "Profile\nSet up your profile\nPersonal profile\nFull name\nNot added\nEmail\nNot added\nLanguage\nEnglish\nEdit profile",
+    "controls": [
+      [
+        "heading",
+        "Profile",
+        76,
+        34
+      ],
+      [
+        "button",
+        "Language\nEnglish",
+        288,
+        52
+      ],
+      [
+        "button",
+        "Edit profile",
+        288,
+        46
+      ]
+    ]
+  },
+  {
+    "p": "edit",
+    "text": "Edit profile\nChoose photo\nOnly on this device • JPEG or PNG up to 5 MB\nFull name\nEmail (optional)\nLanguage\nEnglish\nதமிழ்\nSave changes",
+    "controls": [
+      [
+        "heading",
+        "Edit profile",
+        126,
+        34
+      ],
+      [
+        "button",
+        "Choose photo",
+        133,
+        46
+      ],
+      [
+        "INPUT",
+        "",
+        288,
+        44
+      ],
+      [
+        "INPUT",
+        "",
+        288,
+        44
+      ],
+      [
+        "button",
+        "English",
+        288,
+        52
+      ],
+      [
+        "button",
+        "தமிழ்",
+        288,
+        52
+      ],
+      [
+        "button",
+        "Save changes",
+        288,
+        46
+      ]
+    ]
+  },
+  {
+    "p": "language",
+    "text": "Language\nLanguage\nEnglish\nதமிழ்\nChoose the interface language. User-created notes and tasks remain in their original language.",
+    "controls": [
+      [
+        "heading",
+        "Language",
+        118,
+        34
+      ],
+      [
+        "button",
+        "English",
+        288,
+        52
+      ],
+      [
+        "button",
+        "தமிழ்",
+        288,
+        52
+      ]
+    ]
+  },
+  {
+    "p": "tasks",
+    "text": "Task preferences\nPriority for new tasks\nLow\nNormal\nHigh\nDefault To-Do view\nAll\nPending\nCompleted\nPending hides completed tasks. Change the view anytime in To-Do.\nSort To-Do by\nNewest first\nHighest priority first\nTitle",
+    "controls": [
+      [
+        "heading",
+        "Task preferences",
+        205,
+        34
+      ],
+      [
+        "button",
+        "Low",
+        288,
+        52
+      ],
+      [
+        "button",
+        "Normal",
+        288,
+        52
+      ],
+      [
+        "button",
+        "High",
+        288,
+        52
+      ],
+      [
+        "button",
+        "All",
+        288,
+        52
+      ],
+      [
+        "button",
+        "Pending",
+        288,
+        52
+      ],
+      [
+        "button",
+        "Completed",
+        288,
+        52
+      ],
+      [
+        "button",
+        "Newest first",
+        288,
+        52
+      ],
+      [
+        "button",
+        "Highest priority first",
+        288,
+        52
+      ],
+      [
+        "button",
+        "Title",
+        288,
+        52
+      ]
+    ]
+  },
+  {
+    "p": "notifications",
+    "text": "Notifications\nReminder alerts\nSystem permission\niOS app required\nTurning alerts off cancels scheduled alerts on this device and keeps your reminders.\nSync device alerts",
+    "controls": [
+      [
+        "heading",
+        "Notifications",
+        151,
+        34
+      ],
+      [
+        "switch",
+        "Reminder alerts",
+        40,
+        20
+      ],
+      [
+        "button",
+        "Sync device alerts",
+        288,
+        46
+      ]
+    ]
+  },
+  {
+    "p": "privacy",
+    "text": "Privacy information\nWhere your information lives\nYour profile, preferences, tasks, notes and reminders are saved in the development server's PostgreSQL database. Changes require a connection.\nHow voice dictation works\nRecording starts when you tap the microphone and allow access. When you stop, the audio and your language choice are sent to the development server's speech engine for transcription. HTTP connections ma",
+    "controls": [
+      [
+        "heading",
+        "Privacy information",
+        230,
+        34
+      ]
+    ]
+  },
+  {
+    "p": "help",
+    "text": "Help & support\nHow do I add a task?\nHow do I set up a routine?\nWhat happens when I finish a repeat?\nHow do I manage notes?\nHow do I create a reminder?\nHow do I change the language?\nWhy am I missing alerts?",
+    "controls": [
+      [
+        "heading",
+        "Help & support",
+        175,
+        34
+      ],
+      [
+        "button",
+        "How do I add a task?",
+        288,
+        52
+      ],
+      [
+        "button",
+        "How do I set up a routine",
+        288,
+        52
+      ],
+      [
+        "button",
+        "What happens when I finis",
+        288,
+        70
+      ],
+      [
+        "button",
+        "How do I manage notes?",
+        288,
+        52
+      ],
+      [
+        "button",
+        "How do I create a reminde",
+        288,
+        52
+      ],
+      [
+        "button",
+        "How do I change the langu",
+        288,
+        52
+      ],
+      [
+        "button",
+        "Why am I missing alerts?",
+        288,
+        52
+      ]
+    ]
+  },
+  {
+    "p": "about",
+    "text": "About\nSmart Note Assistant\nManage tasks, routines, notes and reminders in English and Tamil.\nVersion\n0.1.0",
+    "controls": [
+      [
+        "heading",
+        "About",
+        72,
+        34
+      ]
+    ]
+  },
+  [
+    [
+      "BUTTON",
+      "Edit Plan 2",
+      "Plan 2\nதமிழ் English"
+    ],
+    [
+      "BUTTON",
+      "Edit Plan 1",
+      "Plan 1\nதமிழ் English"
+    ],
+    [
+      "BUTTON",
+      "Edit Plan 0",
+      "Plan 0\nதமிழ் English"
+    ],
+    [
+      "BUTTON",
+      "Voice Assistant",
+      ""
+    ],
+    [
+      "BUTTON",
+      "Cancel",
+      "Cancel"
+    ],
+    [
+      "BUTTON",
+      "Voice Assistant",
+      "Voice Assistant"
+    ],
+    [
+      "INPUT",
+      "Title",
+      ""
+    ],
+    [
+      "TEXTAREA",
+      "Description",
+      ""
+    ],
+    [
+      "BUTTON",
+      "Low",
+      "Low"
+    ],
+    [
+      "BUTTON",
+      "Normal",
+      "✓ Normal"
+    ],
+    [
+      "BUTTON",
+      "High",
+      "High"
+    ],
+    [
+      "BUTTON",
+      "Save",
+      "Save"
+    ]
+  ],
+  {
+    "net": [
+      [
+        "preferences",
+        200,
+        2
+      ],
+      [
+        "todo?view=page&offset=0&limit=20",
+        200,
+        11
+      ],
+      [
+        "todo?view=page&offset=0&limit=20&sort=newest",
+        200,
+        13
+      ],
+      [
+        "profile",
+        200,
+        7
+      ],
+      [
+        "preferences",
+        200,
+        2
+      ],
+      [
+        "todo?view=page&offset=0&limit=20",
+        200,
+        11
+      ],
+      [
+        "todo?view=page&offset=0&limit=20&sort=newest",
+        200,
+        10
+      ],
+      [
+        "profile",
+        200,
+        3
+      ],
+      [
+        "preferences",
+        200,
+        3
+      ],
+      [
+        "profile",
+        200,
+        3
+      ],
+      [
+        "preferences",
+        200,
+        3
+      ],
+      [
+        "profile",
+        200,
+        3
+      ],
+      [
+        "preferences",
+        200,
+        2
+      ],
+      [
+        "preferences",
+        200,
+        2
+      ],
+      [
+        "preferences",
+        200,
+        2
+      ],
+      [
+        "preferences",
+        200,
+        3
+      ],
+      [
+        "preferences",
+        200,
+        3
+      ],
+      [
+        "preferences",
+        200,
+        3
+      ],
+      [
+        "preferences",
+        200,
+        3
+      ],
+      [
+        "todo?view=page&offset=0&limit=20",
+        200,
+        11
+      ],
+      [
+        "todo?view=page&offset=0&limit=20&sort=newest",
+        200,
+        10
+      ]
+    ],
+    "errors": []
+  }
+]
