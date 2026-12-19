@@ -1,3 +1,4 @@
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useEffect, useState } from 'react';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
@@ -75,7 +76,9 @@ export default function RootLayout() {
   return (
     <InterReady.Provider value={loaded && webReady !== false}>
       <AppProviders>
-        <RootNavigator />
+        <GestureHandlerRootView style={{ flex: 1 }}>
+          <RootNavigator />
+        </GestureHandlerRootView>
       </AppProviders>
     </InterReady.Provider>
   );

@@ -16,6 +16,12 @@
       "emptyTitle": "No tasks yet",
       "emptyDescription": "Daily tasks and active repetitive items",
       "progress": "{{completed}} of {{total}} completed",
+      "quickAdd": "New task",
+      "schedule": "Schedule",
+      "flag": "Flag",
+      "unflag": "Unflag",
+      "deleteSeries": "Delete series",
+      "saveFirst": "Save changes before scheduling.",
       "progressTitle": "Task progress",
       "filter": "Filter tasks"
     },

@@ -10,13 +10,17 @@ export function useTabInset(bottom: number) {
     const update = () => {
       if (viewport && viewport.scale !== 1) return;
       const height = document.documentElement.clientHeight;
-      const visible = viewport ? viewport.height + viewport.offsetTop : window.innerHeight;
-      const covered = Math.max(0, Math.ceil(height - visible));
       const embeddedPhone =
         window.self !== window.top && window.innerWidth <= 480 && height > window.innerWidth;
-      // Leave the selection dot clear of the embedded browser toolbar.
-      const previewInset = embeddedPhone && !bottom && !covered ? 84 : 0;
-      setInset(Math.max(bottom, covered, previewInset));
+      if (embeddedPhone) {
+        // Embedded phone previews draw a fixed browser toolbar (~84px) over the iframe.
+        // Ignore transient visualViewport shifts caused by opening/closing modals.
+        setInset(Math.max(bottom, 84));
+        return;
+      }
+      const visible = viewport ? viewport.height + viewport.offsetTop : window.innerHeight;
+      const covered = Math.max(0, Math.ceil(height - visible));
+      setInset(Math.max(bottom, covered));
     };
     update();
     window.addEventListener('resize', update);

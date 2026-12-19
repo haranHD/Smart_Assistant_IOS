@@ -8,17 +8,22 @@ export const voiceActionClearance = bottomOffset + size + spacing.sm;
 
 export interface VoiceActionButtonProps {
   onPress: () => void;
+  bottomInset?: number;
   accessibilityLabel: string;
 }
 
 /**
  * Globally accessible floating voice assistant trigger reserved across the 4 primary modules.
  */
-export function VoiceActionButton({ onPress, accessibilityLabel }: VoiceActionButtonProps) {
+export function VoiceActionButton({
+  onPress,
+  accessibilityLabel,
+  bottomInset = 0,
+}: VoiceActionButtonProps) {
   const { colors } = useAppTheme();
 
   return (
-    <View pointerEvents="box-none" style={styles.overlay}>
+    <View pointerEvents="box-none" style={[styles.overlay, { bottom: bottomOffset + bottomInset }]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
@@ -41,7 +46,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: bottomOffset,
     alignItems: 'center',
   },
   fab: {
