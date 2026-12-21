@@ -7,7 +7,8 @@ import { getLocales } from 'expo-localization';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState, type ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Platform } from 'react-native';
+import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 import { i18n, initializeI18n, resolveInitialLanguage } from '@/localization';
 import { useAppPreferencesStore } from '@/store/useAppPreferencesStore';
 
@@ -48,7 +49,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   }
 
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider initialMetrics={Platform.OS === 'ios' ? initialWindowMetrics : undefined}>
       <QueryClientProvider client={queryClient}>
         <I18nextProvider i18n={i18n}>
           <PreferenceBridge />

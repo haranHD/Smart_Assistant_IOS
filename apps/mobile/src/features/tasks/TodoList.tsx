@@ -1,6 +1,6 @@
 import { GlassSurface, Reflection } from '@/components/ui/GlassSurface';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import Animated, { interpolate, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { SlidersHorizontal, Plus, Search } from 'lucide-react-native';
@@ -33,7 +33,8 @@ export function TodoHeader({
   return (
     <View style={styles.header}>
       <Animated.View style={large}>
-        <Text
+        <AppText
+          variant="mainTitle"
           accessibilityRole="header"
           style={[
             styles.large,
@@ -41,13 +42,19 @@ export function TodoHeader({
           ]}
         >
           {title}
-        </Text>
+        </AppText>
       </Animated.View>
       <GlassSurface kind="progress" style={styles.progressCard}>
-        <Reflection />
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.reflection]}>
+          <Reflection />
+        </View>
         <View style={styles.fill}>
-          <Text style={styles.section}>{t('screens.todo.progressTitle')}</Text>
-          <Text style={styles.meta}>{t('screens.todo.progress', { completed, total })}</Text>
+          <AppText variant="taskTitle" style={styles.section}>
+            {t('screens.todo.progressTitle')}
+          </AppText>
+          <AppText variant="metadata" style={styles.meta}>
+            {t('screens.todo.progress', { completed, total })}
+          </AppText>
         </View>
         <View
           accessible
@@ -78,9 +85,15 @@ export function TodoHeader({
               />
             )}
           </Svg>
-          <Text maxFontSizeMultiplier={1.5} style={styles.percent}>
+          <AppText
+            variant="progress"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            maxFontSizeMultiplier={1.5}
+            style={styles.percent}
+          >
             {progress}%
-          </Text>
+          </AppText>
         </View>
       </GlassSurface>
     </View>
@@ -221,12 +234,11 @@ const styles = StyleSheet.create({
   large: {
     color: colors.textPrimary,
     fontSize: 34,
-    fontWeight: '700',
     lineHeight: 46,
     paddingRight: 46,
   },
-  section: { color: colors.textPrimary, fontSize: 17, fontWeight: '600', lineHeight: 26 },
-  percent: { color: colors.primary, fontSize: 15, fontWeight: '700' },
+  section: { color: colors.textPrimary, fontSize: 17, lineHeight: 26 },
+  percent: { color: colors.primary, fontSize: 15, lineHeight: 22 },
   meta: { color: colors.primary, fontSize: 13, lineHeight: 20, marginTop: 3 },
   target: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.65 },
@@ -236,9 +248,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     gap: 12,
-    overflow: 'hidden',
     borderRadius: 16,
   },
+  reflection: { borderRadius: 15, overflow: 'hidden' },
   ring: { alignItems: 'center', justifyContent: 'center' },
   tools: { gap: 10, marginBottom: 2 },
   controls: { flexDirection: 'row', gap: 10 },

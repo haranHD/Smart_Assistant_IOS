@@ -1,5 +1,7 @@
+import { useTextStyle } from '@/theme/fonts';
+import { AppText } from '@/components/ui/AppText';
 import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { FrostedLayer, useGlass } from '@/components/ui/GlassSurface';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
@@ -49,9 +51,16 @@ export function TaskNavigation({
       >
         <View style={styles.material}>
           <FrostedLayer kind="header" radius={0} />
-          <Text numberOfLines={1} adjustsFontSizeToFit style={styles.compact}>
+          <AppText
+            variant="taskTitle"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.72}
+            maxFontSizeMultiplier={1.5}
+            style={styles.compact}
+          >
             {t('screens.todo.title')}
-          </Text>
+          </AppText>
         </View>
       </Animated.View>
       <Pressable
@@ -76,6 +85,7 @@ export function QuickAdd({
   const { t } = useTranslation();
   const surface = useGlass();
   const [title, setTitle] = useState('');
+  const inputStyle = useTextStyle('input', title || t('screens.todo.quickAdd'));
   const [saving, setSaving] = useState(false);
   const disabled = busy || saving || !title.trim();
   async function submit() {
@@ -98,8 +108,9 @@ export function QuickAdd({
         placeholderTextColor={colors.textSecondary}
         accessibilityLabel={t('screens.todo.quickAdd')}
         returnKeyType="done"
+        keyboardAppearance="light"
         onSubmitEditing={submit}
-        style={[styles.input, { backgroundColor: surface.input }]}
+        style={[inputStyle, styles.input, { backgroundColor: surface.input }]}
       />
       <Pressable
         accessibilityRole="button"
@@ -125,6 +136,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: barHeight,
+    zIndex: 1,
     alignItems: 'flex-end',
     justifyContent: 'center',
     paddingRight: 12,
@@ -138,7 +150,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
   },
-  compact: { fontSize: 17, fontWeight: '600', color: colors.textPrimary },
+  compact: { maxWidth: '100%', textAlign: 'center' },
   target: { width: 44, height: 44, justifyContent: 'center', alignItems: 'center' },
   pressed: { opacity: 0.65 },
   quick: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -150,7 +162,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
     color: colors.textPrimary,
-    fontSize: 16,
+
     paddingHorizontal: 16,
     paddingVertical: 8,
   },

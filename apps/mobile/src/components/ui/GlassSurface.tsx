@@ -1,5 +1,12 @@
 ﻿import { createContext, useContext, useEffect, useId, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, View, type ViewProps } from 'react-native';
+import {
+  AccessibilityInfo,
+  Platform,
+  StyleSheet,
+  View,
+  type ViewProps,
+  type ViewStyle,
+} from 'react-native';
 import { BlurView } from 'expo-blur';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { lightColors, radii } from '@/theme';
@@ -102,7 +109,10 @@ export function GlassSurface({
 
 const styles = StyleSheet.create({
   surface: {
-    ...glass.shadow,
+    ...Platform.select<ViewStyle>({
+      ios: { boxShadow: '0px 3px 12px rgba(37,60,80,0.065)' },
+      default: glass.shadow,
+    }),
     borderWidth: 1,
     borderColor: glass.edge,
     borderTopColor: glass.rim,

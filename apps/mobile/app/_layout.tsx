@@ -26,10 +26,11 @@ function RootNavigator() {
         headerBackButtonDisplayMode: 'minimal',
         headerTitle: ({ children }) => (
           <AppText
-            variant="secondaryTitle"
+            variant="sectionHeading"
             accessibilityRole="header"
             numberOfLines={1}
             adjustsFontSizeToFit
+            maxFontSizeMultiplier={1.35}
           >
             {children}
           </AppText>

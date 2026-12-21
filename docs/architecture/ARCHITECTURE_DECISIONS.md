@@ -15,7 +15,7 @@
 ## ADR-003: Expo SDK 58 + Development Builds for iOS Target
 
 - **Decision**: Configure `apps/mobile` using Expo SDK 58, Expo Router (`app/`), TypeScript strict mode, and EAS `development` / `preview` / `production` profiles.
-- **Rationale**: Native capabilities required in Phases 2–7 (Face ID, Speech Recognition, Local Notifications) require Expo Development Builds rather than Expo Go.
+- **Rationale**: App-specific permission prompts, custom native modules and future Face ID testing need an app-specific binary. Expo Go supports the current audio capture and local notifications. Transcription runs on the server. See the [iPhone compatibility audit](../audit/IPHONE-2026-12-21.md).
 - **Status**: Adopted (Phase 1); temporary `com.smartnoteassistant.app` bundle ID pending client Apple Developer account approval.
 
 ## ADR-004: Provider-Independent Speech Interface (Deferred Native Binding)

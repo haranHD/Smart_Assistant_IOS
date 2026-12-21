@@ -28,6 +28,7 @@ export function AppTextInput({ label, errorMessage, style, ...rest }: AppTextInp
       ) : null}
       <TextInput
         accessibilityLabel={label || rest.placeholder}
+        keyboardAppearance="light"
         placeholderTextColor={colors.textSecondary}
         style={[
           inputStyle,

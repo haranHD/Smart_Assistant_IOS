@@ -78,6 +78,7 @@ function TabContent({
       <Animated.Text
         style={[typography, styles.label, { fontSize }, ink]}
         numberOfLines={1}
+        maxFontSizeMultiplier={1.5}
         adjustsFontSizeToFit
       >
         {title}
@@ -221,11 +222,17 @@ const styles = StyleSheet.create({
     borderTopColor: glass.rim,
     borderWidth: 1,
     borderRadius: 23,
-    shadowColor: colors.textPrimary,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.12,
-    shadowRadius: 6,
-    elevation: 3,
+    ...Platform.select({
+      // A shape shadow avoids deriving the shadow from translucent child pixels.
+      ios: { boxShadow: '0px 3px 10px rgba(37,60,80,0.12)' },
+      default: {
+        shadowColor: colors.textPrimary,
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: 0.12,
+        shadowRadius: 6,
+        elevation: 3,
+      },
+    }),
   },
   row: { flexDirection: 'row' },
   tile: {

@@ -11,6 +11,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { ModalSafeArea } from '@/components/layout/ModalSafeArea';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useIsFocused } from 'expo-router';
 import { Mic, Square } from 'lucide-react-native';
@@ -245,125 +246,138 @@ export function VoiceSheet({
   const available = !busy && !recording && !speaking;
   return (
     <Modal visible transparent animationType="none" onRequestClose={dismiss}>
-      <ScreenColors.Provider value={c}>
-        <KeyboardAvoidingView
-          style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: glass.scrim }}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        >
+      <ModalSafeArea>
+        <ScreenColors.Provider value={c}>
           <SafeAreaView
-            edges={['bottom']}
-            style={{
-              maxHeight: '92%',
-              backgroundColor: surface.sheet,
-              overflow: 'hidden',
-              borderTopWidth: 1,
-              borderTopColor: glass.rim,
-              borderTopLeftRadius: 26,
-              borderTopRightRadius: 26,
-            }}
+            edges={['top', 'left', 'right']}
+            style={{ flex: 1, backgroundColor: glass.scrim }}
           >
-            <Reflection />
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}
+            <KeyboardAvoidingView
+              style={{ flex: 1, justifyContent: 'flex-end' }}
+              behavior={Platform.OS === 'ios' ? 'padding' : undefined}
             >
-              <AppText variant="sectionHeading">{tr('modalTitle')}</AppText>
-              {busy ? (
-                <ActivityIndicator color={c.primary} />
-              ) : (
-                !speaking && (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={tr(recording ? 'stop' : 'mic')}
-                    onPress={() => void (recording ? finish() : start())}
-                    style={({ pressed }) => ({
-                      alignSelf: 'center',
-                      width: 84,
-                      height: 84,
-                      borderRadius: 42,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      backgroundColor: recording
-                        ? c.success
-                        : pressed
-                          ? c.primaryPressed
-                          : c.primary,
-                    })}
-                  >
-                    {recording ? (
-                      <Square color="white" fill="white" />
-                    ) : (
-                      <Mic color="white" size={32} />
-                    )}
-                  </Pressable>
-                )
-              )}
-              <AppText accessibilityLiveRegion="polite" style={{ textAlign: 'center' }}>
-                {tr(phase)}
-                {recording ? ' · ' + Math.floor(state.durationMillis / 1000) + ' / 60 s' : ''}
-              </AppText>
-              {recording && typeof state.metering === 'number' && (
-                <View style={{ height: 6, backgroundColor: c.track }}>
-                  <View
-                    style={{
-                      height: 6,
-                      backgroundColor: c.success,
-                      width: `${Math.max(0, Math.min(100, ((state.metering + 60) * 100) / 60))}%`,
-                    }}
-                  />
-                </View>
-              )}
-              {message !== '' && <AppText tone="error">{tr(message)}</AppText>}
-              {!!text && (
-                <AppTextInput
-                  accessibilityLabel={tr('ready')}
-                  multiline
-                  editable={available}
-                  value={text}
-                  onChangeText={change}
-                  style={{ minHeight: 100 }}
-                />
-              )}
-              {speaking && (
-                <AppButton
-                  title={tr('stop')}
-                  onPress={() => {
-                    session.generation++;
-                    review.current?.abort();
-                    void output.stop();
-                    set('ready');
-                  }}
-                />
-              )}
-              {available && !!text.trim() && (
-                <>
-                  {prefs.enabled && (
-                    <AppButton
-                      variant="secondary"
-                      title={tr('speak')}
-                      onPress={() => void speak()}
+              <SafeAreaView
+                edges={['bottom']}
+                style={{
+                  maxHeight: '92%',
+                  backgroundColor: surface.sheet,
+                  overflow: 'hidden',
+                  borderTopWidth: 1,
+                  borderTopColor: glass.rim,
+                  borderTopLeftRadius: 26,
+                  borderTopRightRadius: 26,
+                }}
+              >
+                <Reflection />
+                <ScrollView
+                  keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'none'}
+                  contentInsetAdjustmentBehavior="never"
+                  keyboardShouldPersistTaps="handled"
+                  contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}
+                >
+                  <AppText variant="sectionHeading">{tr('modalTitle')}</AppText>
+                  {busy ? (
+                    <ActivityIndicator color={c.primary} />
+                  ) : (
+                    !speaking && (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={tr(recording ? 'stop' : 'mic')}
+                        onPress={() => void (recording ? finish() : start())}
+                        style={({ pressed }) => ({
+                          alignSelf: 'center',
+                          width: 84,
+                          height: 84,
+                          borderRadius: 42,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          backgroundColor: recording
+                            ? c.success
+                            : pressed
+                              ? c.primaryPressed
+                              : c.primary,
+                        })}
+                      >
+                        {recording ? (
+                          <Square color="white" fill="white" />
+                        ) : (
+                          <Mic color="white" size={32} />
+                        )}
+                      </Pressable>
+                    )
+                  )}
+                  <AppText accessibilityLiveRegion="polite" style={{ textAlign: 'center' }}>
+                    {tr(phase)}
+                    {recording ? ' · ' + Math.floor(state.durationMillis / 1000) + ' / 60 s' : ''}
+                  </AppText>
+                  {recording && typeof state.metering === 'number' && (
+                    <View style={{ height: 6, backgroundColor: c.track }}>
+                      <View
+                        style={{
+                          height: 6,
+                          backgroundColor: c.success,
+                          width: `${Math.max(0, Math.min(100, ((state.metering + 60) * 100) / 60))}%`,
+                        }}
+                      />
+                    </View>
+                  )}
+                  {message !== '' && <AppText tone="error">{tr(message)}</AppText>}
+                  {!!text && (
+                    <AppTextInput
+                      accessibilityLabel={tr('ready')}
+                      multiline
+                      editable={available}
+                      value={text}
+                      onChangeText={change}
+                      style={{ minHeight: 100 }}
                     />
                   )}
-                  {(['title', 'description'] as const).map((field) => (
+                  {speaking && (
                     <AppButton
-                      key={field}
-                      title={tr(field)}
+                      title={tr('stop')}
                       onPress={() => {
-                        close();
-                        apply(field, text);
+                        session.generation++;
+                        review.current?.abort();
+                        void output.stop();
+                        set('ready');
                       }}
                     />
-                  ))}
-                </>
-              )}
-              {available && (!!message || !!text) && (
-                <AppButton variant="secondary" title={tr('retry')} onPress={() => void start()} />
-              )}
-              <AppButton variant="ghost" title={t('planner.cancel')} onPress={dismiss} />
-            </ScrollView>
+                  )}
+                  {available && !!text.trim() && (
+                    <>
+                      {prefs.enabled && (
+                        <AppButton
+                          variant="secondary"
+                          title={tr('speak')}
+                          onPress={() => void speak()}
+                        />
+                      )}
+                      {(['title', 'description'] as const).map((field) => (
+                        <AppButton
+                          key={field}
+                          title={tr(field)}
+                          onPress={() => {
+                            close();
+                            apply(field, text);
+                          }}
+                        />
+                      ))}
+                    </>
+                  )}
+                  {available && (!!message || !!text) && (
+                    <AppButton
+                      variant="secondary"
+                      title={tr('retry')}
+                      onPress={() => void start()}
+                    />
+                  )}
+                  <AppButton variant="ghost" title={t('planner.cancel')} onPress={dismiss} />
+                </ScrollView>
+              </SafeAreaView>
+            </KeyboardAvoidingView>
           </SafeAreaView>
-        </KeyboardAvoidingView>
-      </ScreenColors.Provider>
+        </ScreenColors.Provider>
+      </ModalSafeArea>
     </Modal>
   );
 }

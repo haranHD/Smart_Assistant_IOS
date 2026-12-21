@@ -3,7 +3,7 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
 } from 'react-native-reanimated';
-import { InterReady } from '@/theme/fonts';
+import { ModalSafeArea } from '@/components/layout/ModalSafeArea';
 import { QuickAdd, TaskNavigation } from '../tasks/TaskChrome';
 import { TaskRows } from '../tasks/TaskRows';
 import { ApiClientError } from '@/services/api/client';
@@ -15,7 +15,7 @@ import { PlannerFilters, TodoControls, TodoHeader } from '../tasks/TodoList';
 import { usePreferences } from '../settings/account';
 import { useQueryClient } from '@tanstack/react-query';
 import { Repeat } from 'lucide-react-native';
-import { useState, useRef, useEffect, useContext, type ComponentRef } from 'react';
+import { useState, useRef, useEffect, type ComponentRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import {
@@ -51,7 +51,7 @@ export function Planner({ kind }: { kind: Kind }) {
   const { t, i18n } = useTranslation();
   const { width, height, fontScale } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
-  const inter = useContext(InterReady);
+
   const todo = kind === 'todo';
   const offset = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((event) => {
@@ -323,7 +323,7 @@ export function Planner({ kind }: { kind: Kind }) {
     const draft = { ...initial(), title, priority: prefs?.defaultPriority ?? 'normal' };
     const saved = await commit('post', paths.todo, payload('todo', draft));
     // Bring the save result into view even when adding from the end of a long list.
-    scroll.current?.scrollTo({ y: 0, animated: true });
+    scroll.current?.scrollTo({ y: 0, animated: !reduceMotion });
     return saved;
   }
   function submit() {
@@ -422,226 +422,223 @@ export function Planner({ kind }: { kind: Kind }) {
       </AppText>
     ) : null;
   return (
-    <InterReady.Provider value={todo ? false : inter}>
-      <ScreenColors.Provider value={lightColors}>
-        <ScreenContainer scrollable={false}>
-          <Animated.ScrollView
-            ref={scroll}
-            onScroll={todo ? onScroll : undefined}
-            showsVerticalScrollIndicator={!todo}
-            scrollEventThrottle={16}
-            keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
-            style={{ flex: 1, minHeight: 0 }}
-            contentInsetAdjustmentBehavior="never"
-            automaticallyAdjustContentInsets={false}
-            keyboardShouldPersistTaps="handled"
-            refreshControl={
-              <RefreshControl
-                refreshing={query.isRefetching}
-                onRefresh={() => void query.refetch()}
+    <ScreenColors.Provider value={lightColors}>
+      <ScreenContainer scrollable={false}>
+        <Animated.ScrollView
+          ref={scroll}
+          onScroll={todo ? onScroll : undefined}
+          showsVerticalScrollIndicator={!todo}
+          scrollEventThrottle={16}
+          keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+          style={{ flex: 1, minHeight: 0 }}
+          contentInsetAdjustmentBehavior="never"
+          automaticallyAdjustContentInsets={false}
+          automaticallyAdjustsScrollIndicatorInsets={false}
+          scrollIndicatorInsets={{ bottom: voiceActionClearance }}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={
+            <RefreshControl
+              refreshing={query.isRefetching}
+              onRefresh={() => void query.refetch()}
+            />
+          }
+          contentContainerStyle={{
+            gap: spacing.md,
+            paddingBottom: voiceActionClearance,
+          }}
+        >
+          {kind === 'todo' ? (
+            <>
+              <TodoHeader
+                completed={query.data?.completed}
+                total={query.data?.total}
+                offset={offset}
               />
-            }
-            contentContainerStyle={{
-              gap: spacing.md,
-              paddingBottom: voiceActionClearance,
-            }}
-          >
-            {kind === 'todo' ? (
-              <>
-                <TodoHeader
-                  completed={query.data?.completed}
-                  total={query.data?.total}
-                  offset={offset}
-                />
-                <TodoControls
-                  search={search}
-                  onSearch={setSearch}
+              <TodoControls
+                search={search}
+                onSearch={setSearch}
+                filter={filter}
+                onFilter={setFilter}
+                add={() => open(null)}
+              />
+              <QuickAdd busy={save.isPending} add={quickAdd} />
+            </>
+          ) : (
+            <>
+              <AppHeader
+                title={t('screens.' + kind + '.title')}
+                onPressSettings={() => router.navigate('/settings')}
+                settingsAccessibilityLabel={t('screens.settings.title')}
+              />
+              <View style={line}>
+                <View style={{ flexGrow: 1, flexBasis: 148 }}>
+                  <AppTextInput
+                    accessibilityLabel={tr('search')}
+                    placeholder={tr('search')}
+                    value={search}
+                    onChangeText={setSearch}
+                  />
+                </View>
+                <AppButton title={tr('add')} onPress={() => open(null)} />
+              </View>
+              {showFilters && (
+                <PlannerFilters
+                  options={
+                    kind === 'reminder'
+                      ? ['all', 'enabled', 'disabled']
+                      : kind === 'details'
+                        ? ['all', 'pinned', 'unpinned']
+                        : ['all', 'active', 'paused']
+                  }
                   filter={filter}
                   onFilter={setFilter}
-                  add={() => open(null)}
                 />
-                <QuickAdd busy={save.isPending} add={quickAdd} />
-              </>
-            ) : (
-              <>
-                <AppHeader
-                  title={t('screens.' + kind + '.title')}
-                  onPressSettings={() => router.navigate('/settings')}
-                  settingsAccessibilityLabel={t('screens.settings.title')}
-                />
-                <View style={line}>
-                  <View style={{ flexGrow: 1, flexBasis: 148 }}>
-                    <AppTextInput
-                      accessibilityLabel={tr('search')}
-                      placeholder={tr('search')}
-                      value={search}
-                      onChangeText={setSearch}
-                    />
-                  </View>
-                  <AppButton title={tr('add')} onPress={() => open(null)} />
-                </View>
-                {showFilters && (
-                  <PlannerFilters
-                    options={
-                      kind === 'reminder'
-                        ? ['all', 'enabled', 'disabled']
-                        : kind === 'details'
-                          ? ['all', 'pinned', 'unpinned']
-                          : ['all', 'active', 'paused']
-                    }
-                    filter={filter}
-                    onFilter={setFilter}
-                  />
-                )}
-              </>
-            )}
-            {feedback}
-            {notice &&
-            (kind === 'reminder' || notice === 'scheduleFailed' || notice === 'denied') ? (
-              <AppText
-                tone={
-                  notice === 'scheduleFailed'
-                    ? 'error'
-                    : notice === 'denied' || notice === 'unsupported'
-                      ? 'warning'
-                      : notice === 'scheduled'
-                        ? 'success'
-                        : 'secondary'
-                }
-              >
-                {tr(notice)}
+              )}
+            </>
+          )}
+          {feedback}
+          {notice && (kind === 'reminder' || notice === 'scheduleFailed' || notice === 'denied') ? (
+            <AppText
+              tone={
+                notice === 'scheduleFailed'
+                  ? 'error'
+                  : notice === 'denied' || notice === 'unsupported'
+                    ? 'warning'
+                    : notice === 'scheduled'
+                      ? 'success'
+                      : 'secondary'
+              }
+            >
+              {tr(notice)}
+            </AppText>
+          ) : null}
+          {kind === 'reminder' && alerts && query.data ? (
+            <AppButton
+              variant="ghost"
+              title={tr('sync')}
+              onPress={() =>
+                void list('reminders')
+                  .then((rows) => reconcile(rows, true))
+                  .then(setNotice)
+                  .catch(() => setNotice('scheduleFailed'))
+              }
+            />
+          ) : null}
+          {query.isPending ? (
+            <ActivityIndicator />
+          ) : query.isError ? (
+            <AppButton title={tr('retry')} onPress={() => void query.refetch()} />
+          ) : !rows?.length ? (
+            <AppCard>
+              <AppText>
+                {search || filter !== 'all' ? tr('none') : t('screens.' + kind + '.emptyTitle')}
               </AppText>
-            ) : null}
-            {kind === 'reminder' && alerts && query.data ? (
-              <AppButton
-                variant="ghost"
-                title={tr('sync')}
-                onPress={() =>
-                  void list('reminders')
-                    .then((rows) => reconcile(rows, true))
-                    .then(setNotice)
-                    .catch(() => setNotice('scheduleFailed'))
-                }
-              />
-            ) : null}
-            {query.isPending ? (
-              <ActivityIndicator />
-            ) : query.isError ? (
-              <AppButton title={tr('retry')} onPress={() => void query.refetch()} />
-            ) : !rows?.length ? (
-              <AppCard>
-                <AppText>
-                  {search || filter !== 'all' ? tr('none') : t('screens.' + kind + '.emptyTitle')}
-                </AppText>
-              </AppCard>
-            ) : todo ? (
-              <TaskRows
-                rows={rows}
-                busy={save.isPending}
-                edit={open}
-                schedule={schedule}
-                remove={requestRemove}
-                flag={(row) => {
-                  const url =
-                    row.source === 'occurrence'
-                      ? paths.repetitive + '/' + row.recurringTaskId
-                      : paths.todo + '/' + row.id;
-                  void commit('patch', url, {
-                    priority: row.priority === 'high' ? 'normal' : 'high',
-                  });
-                }}
-                toggle={(row) => {
-                  const action = state('todo', row);
-                  return commit('patch', action.path, action.body);
-                }}
-              />
-            ) : (
-              rows.map((row) => {
-                const action = state(kind, row);
-                return (
-                  <AppCard key={row.id}>
-                    <View style={line}>
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={tr('edit') + ' ' + row.title}
-                        style={{ flex: 1, gap: 4 }}
-                        onPress={() => open(row)}
-                      >
-                        {kind === 'repetitive' ? (
-                          <Repeat
-                            color={sage.active}
-                            size={16}
-                            accessibilityLabel={tr('repeats')}
-                          />
-                        ) : null}
-                        <AppText variant={kind === 'details' ? 'cardHeading' : 'taskTitle'}>
-                          {row.title}
+            </AppCard>
+          ) : todo ? (
+            <TaskRows
+              rows={rows}
+              busy={save.isPending}
+              edit={open}
+              schedule={schedule}
+              remove={requestRemove}
+              flag={(row) => {
+                const url =
+                  row.source === 'occurrence'
+                    ? paths.repetitive + '/' + row.recurringTaskId
+                    : paths.todo + '/' + row.id;
+                void commit('patch', url, {
+                  priority: row.priority === 'high' ? 'normal' : 'high',
+                });
+              }}
+              toggle={(row) => {
+                const action = state('todo', row);
+                return commit('patch', action.path, action.body);
+              }}
+            />
+          ) : (
+            rows.map((row) => {
+              const action = state(kind, row);
+              return (
+                <AppCard key={row.id}>
+                  <View style={line}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={tr('edit') + ' ' + row.title}
+                      style={{ flex: 1, gap: 4 }}
+                      onPress={() => open(row)}
+                    >
+                      {kind === 'repetitive' ? (
+                        <Repeat color={sage.active} size={16} accessibilityLabel={tr('repeats')} />
+                      ) : null}
+                      <AppText variant={kind === 'details' ? 'cardHeading' : 'taskTitle'}>
+                        {row.title}
+                      </AppText>
+                      {row.content || row.description ? (
+                        <AppText variant="description" numberOfLines={2} tone="secondary">
+                          {row.content ?? row.description}
                         </AppText>
-                        {row.content || row.description ? (
-                          <AppText variant="description" numberOfLines={2} tone="secondary">
-                            {row.content ?? row.description}
-                          </AppText>
-                        ) : null}
-                        {row.remindAt ? (
-                          <AppText variant="metadata">
-                            {row.isRecurring
-                              ? tr('DAILY') +
-                                ' ' +
-                                new Date(row.remindAt).toLocaleTimeString(locale, {
-                                  timeZone: row.timezone,
-                                })
-                              : new Date(row.remindAt).toLocaleString(locale)}
-                          </AppText>
-                        ) : null}
-                        {row.continuous ? (
-                          <AppText
-                            variant="metadata"
-                            style={{ color: priorityTone(row.priority).active }}
-                          >
-                            {tr(row.priority ?? 'normal')}
-                          </AppText>
-                        ) : (
-                          <AppText
-                            variant="metadata"
-                            style={{ color: priorityTone(row.priority).active }}
-                          >
-                            {row.frequency ? tr(row.frequency) + ' / ' : ''}
-                            {row.priority ? tr(row.priority) + ' / ' : ''}
-                            {tr(action.label)}
-                          </AppText>
-                        )}
-                      </Pressable>
-                      {!row.continuous && (
-                        <Switch
-                          accessibilityLabel={row.title + ' ' + tr(action.label)}
-                          value={action.active}
-                          disabled={save.isPending}
-                          onValueChange={() => void commit('patch', action.path, action.body)}
-                        />
+                      ) : null}
+                      {row.remindAt ? (
+                        <AppText variant="metadata">
+                          {row.isRecurring
+                            ? tr('DAILY') +
+                              ' ' +
+                              new Date(row.remindAt).toLocaleTimeString(locale, {
+                                timeZone: row.timezone,
+                              })
+                            : new Date(row.remindAt).toLocaleString(locale)}
+                        </AppText>
+                      ) : null}
+                      {row.continuous ? (
+                        <AppText
+                          variant="metadata"
+                          style={{ color: priorityTone(row.priority).active }}
+                        >
+                          {tr(row.priority ?? 'normal')}
+                        </AppText>
+                      ) : (
+                        <AppText
+                          variant="metadata"
+                          style={{ color: priorityTone(row.priority).active }}
+                        >
+                          {row.frequency ? tr(row.frequency) + ' / ' : ''}
+                          {row.priority ? tr(row.priority) + ' / ' : ''}
+                          {tr(action.label)}
+                        </AppText>
                       )}
-                    </View>
-                  </AppCard>
-                );
-              })
-            )}
-            {pager(page)}
-          </Animated.ScrollView>
-          {todo && <TaskNavigation offset={offset} settings={() => router.navigate('/settings')} />}
-          {/* The navigator already excludes the tab bar and bottom inset from this scene. */}
-          <VoiceActionButton
-            accessibilityLabel={t('voice.buttonLabel')}
-            onPress={() => setVoice(true)}
-          />
-          {editing === undefined && assistant}
-          <Modal
-            visible={editing !== undefined}
-            animationType={reduceMotion ? 'none' : 'slide'}
-            presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : 'fullScreen'}
-            allowSwipeDismissal={
-              isTask && Platform.OS === 'ios' && !save.isPending && !isDirty && !confirm
-            }
-            onRequestClose={cancel}
-          >
+                    </Pressable>
+                    {!row.continuous && (
+                      <Switch
+                        accessibilityLabel={row.title + ' ' + tr(action.label)}
+                        value={action.active}
+                        disabled={save.isPending}
+                        onValueChange={() => void commit('patch', action.path, action.body)}
+                      />
+                    )}
+                  </View>
+                </AppCard>
+              );
+            })
+          )}
+          {pager(page)}
+        </Animated.ScrollView>
+        {todo && <TaskNavigation offset={offset} settings={() => router.navigate('/settings')} />}
+        {/* The navigator already excludes the tab bar and bottom inset from this scene. */}
+        <VoiceActionButton
+          accessibilityLabel={t('voice.buttonLabel')}
+          onPress={() => setVoice(true)}
+        />
+        {editing === undefined && assistant}
+        <Modal
+          visible={editing !== undefined}
+          animationType={reduceMotion ? 'none' : 'slide'}
+          presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : 'fullScreen'}
+          allowSwipeDismissal={
+            isTask && Platform.OS === 'ios' && !save.isPending && !isDirty && !confirm
+          }
+          onRequestClose={cancel}
+        >
+          <ModalSafeArea>
             <ScreenContainer form>
               <View style={{ flexGrow: 1, gap: spacing.lg }}>
                 {isTask && (
@@ -824,10 +821,10 @@ export function Planner({ kind }: { kind: Kind }) {
                 )}
               </View>
             </ScreenContainer>
-            {editing !== undefined && assistant}
-          </Modal>
-        </ScreenContainer>
-      </ScreenColors.Provider>
-    </InterReady.Provider>
+          </ModalSafeArea>
+          {editing !== undefined && assistant}
+        </Modal>
+      </ScreenContainer>
+    </ScreenColors.Provider>
   );
 }

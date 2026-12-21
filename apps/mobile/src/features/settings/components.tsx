@@ -1,15 +1,7 @@
 import { GlassSurface, Reflection } from '@/components/ui/GlassSurface';
 import { Children, type ReactNode } from 'react';
 import { Stack } from 'expo-router';
-import {
-  View,
-  Pressable,
-  ActivityIndicator,
-  StyleSheet,
-  KeyboardAvoidingView,
-  ScrollView,
-  Platform,
-} from 'react-native';
+import { View, Pressable, ActivityIndicator, StyleSheet, ScrollView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Check, ChevronRight, type LucideIcon } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
@@ -27,18 +19,15 @@ export function Page({ title, children }: { title: string; children: ReactNode }
           headerShadowVisible: false,
         }}
       />
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      <ScrollView
+        automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
+        contentInsetAdjustmentBehavior="never"
+        contentContainerStyle={{ padding: 16, gap: 22, paddingBottom: 40 }}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
       >
-        <ScrollView
-          contentContainerStyle={{ padding: 16, gap: 22, paddingBottom: 40 }}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-        >
-          {children}
-        </ScrollView>
-      </KeyboardAvoidingView>
+        {children}
+      </ScrollView>
     </SafeAreaView>
   );
 }

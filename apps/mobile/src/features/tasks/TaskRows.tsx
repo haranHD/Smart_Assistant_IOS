@@ -1,7 +1,8 @@
+import { AppText } from '@/components/ui/AppText';
 import { glass } from '@/theme/glass';
 import { GlassSurface } from '@/components/ui/GlassSurface';
 import { useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import * as Haptics from 'expo-haptics';
 import Swipeable, {
@@ -96,7 +97,9 @@ function TaskRow({ item, busy, edit, toggle, remove, schedule, flag }: Actions &
             onPress={() => perform(schedule)}
           >
             <TaskSymbol name="calendar" fallback={Calendar} color={colors.white} />
-            <Text style={styles.actionLabel}>{scheduleLabel}</Text>
+            <AppText variant="caption" style={styles.actionLabel}>
+              {scheduleLabel}
+            </AppText>
           </Pressable>
           <Pressable
             style={[styles.action, styles.delete]}
@@ -106,7 +109,9 @@ function TaskRow({ item, busy, edit, toggle, remove, schedule, flag }: Actions &
             onPress={() => perform(remove)}
           >
             <TaskSymbol name="trash" fallback={Trash2} color={colors.white} />
-            <Text style={styles.actionLabel}>{deleteLabel}</Text>
+            <AppText variant="caption" style={styles.actionLabel}>
+              {deleteLabel}
+            </AppText>
           </Pressable>
         </View>
       )}
@@ -147,15 +152,21 @@ function TaskRow({ item, busy, edit, toggle, remove, schedule, flag }: Actions &
           }}
         >
           <Animated.View style={[styles.copy, textStyle]}>
-            <Text style={[styles.title, done && styles.completed]}>{item.title}</Text>
-            {!!item.description && <Text style={styles.meta}>{item.description}</Text>}
+            <AppText variant="body" style={[styles.title, done && styles.completed]}>
+              {item.title}
+            </AppText>
+            {!!item.description && (
+              <AppText variant="metadata" style={styles.meta}>
+                {item.description}
+              </AppText>
+            )}
             <View style={styles.metaRow}>
               {flagged && (
                 <TaskSymbol name="flag.fill" fallback={Flag} size={14} color={colors.errorText} />
               )}
-              <Text style={[styles.meta, flagged && styles.high]}>
+              <AppText variant="metadata" style={[styles.meta, flagged && styles.high]}>
                 {t('planner.' + (item.priority ?? 'normal'))}
-              </Text>
+              </AppText>
               {recurring && (
                 <TaskSymbol
                   name="repeat"
@@ -164,7 +175,11 @@ function TaskRow({ item, busy, edit, toggle, remove, schedule, flag }: Actions &
                   color={colors.textSecondary}
                 />
               )}
-              {done && <Text style={styles.meta}>{t('planner.completed')}</Text>}
+              {done && (
+                <AppText variant="metadata" style={styles.meta}>
+                  {t('planner.completed')}
+                </AppText>
+              )}
             </View>
           </Animated.View>
           <TaskSymbol name="ellipsis" fallback={Ellipsis} size={18} color={colors.textSecondary} />
@@ -220,9 +235,9 @@ export function TaskRows({ rows, ...actions }: Actions & { rows: Item[] }) {
     <>
       {group(pending)}
       {!!completed.length && (
-        <Text accessibilityRole="header" style={styles.heading}>
+        <AppText variant="taskTitle" accessibilityRole="header" style={styles.heading}>
           {t('planner.completed')} ({completed.length})
-        </Text>
+        </AppText>
       )}
       {group(completed)}
     </>
@@ -237,7 +252,6 @@ const styles = StyleSheet.create({
   divider: { marginLeft: 44, height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
   heading: {
     fontSize: 17,
-    fontWeight: '600',
     lineHeight: 25,
     color: colors.textPrimary,
     marginTop: 6,
@@ -252,7 +266,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   copy: { flex: 1, gap: 3 },
-  title: { fontSize: 16, lineHeight: 24, fontWeight: '400', color: colors.textPrimary },
+  title: { fontSize: 16, lineHeight: 24, color: colors.textPrimary },
   completed: { textDecorationLine: 'line-through' },
   check: { alignItems: 'center', justifyContent: 'center', width: 44, height: 44, marginTop: 2 },
   meta: { fontSize: 13, lineHeight: 20, color: colors.textSecondary, flexShrink: 1 },
@@ -266,7 +280,6 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     color: colors.white,
     textAlign: 'center',
-    fontWeight: '600',
   },
   flag: { backgroundColor: colors.primary },
   schedule: { backgroundColor: colors.primary },

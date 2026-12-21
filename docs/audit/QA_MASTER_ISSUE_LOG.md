@@ -125,6 +125,8 @@ Companion to the [existing register](MASTER_ISSUE_LOG.md). Previous statuses are
 
 ### CODE-005 — Expo dependency compatibility check fails
 
+**21 December 2026 retest.** The [iPhone audit](IPHONE-2026-12-21.md) records the successful online dependency check, frozen install and iOS export. Device notification and SVG rendering checks remain open. The original finding follows.
+
 | Field | Finding |
 |---|---|
 | Module | Mobile build |

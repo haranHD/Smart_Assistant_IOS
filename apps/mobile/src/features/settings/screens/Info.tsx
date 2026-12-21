@@ -21,6 +21,13 @@ export function About() {
       </View>
       <Group>
         {config?.version ? <Row label={t('account.version')} value={config.version} /> : null}
+        {Platform.OS === 'ios' && (
+          <>
+            <Row label="iOS" value={String(Platform.Version)} />
+            {config?.sdkVersion && <Row label="Expo SDK" value={config.sdkVersion} />}
+            {Constants.expoVersion && <Row label="Expo Go" value={Constants.expoVersion} />}
+          </>
+        )}
         {build ? <Row label={t('account.build')} value={build} /> : null}
       </Group>
     </Page>

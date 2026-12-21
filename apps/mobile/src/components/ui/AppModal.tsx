@@ -1,3 +1,5 @@
+import { ModalSafeArea } from '@/components/layout/ModalSafeArea';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { glass } from '@/theme/glass';
 import { GlassSurface } from '@/components/ui/GlassSurface';
 import { useReducedMotion } from 'react-native-reanimated';
@@ -27,40 +29,42 @@ export function AppModal({ visible, title, onClose, children }: AppModalProps) {
       animationType={reduce ? 'none' : 'fade'}
       onRequestClose={onClose}
     >
-      <View style={styles.backdrop}>
-        <GlassSurface
-          kind="sheet"
-          style={[
-            styles.sheet,
-            {
-              borderRadius: radii.lg,
-              padding: spacing.lg,
-            },
-          ]}
-        >
-          <ScrollView keyboardShouldPersistTaps="handled">
-            <View style={[styles.header, { marginBottom: spacing.md }]}>
-              <AppText variant="sectionHeading" style={styles.title}>
-                {title}
-              </AppText>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('common.cancel')}
-                onPress={onClose}
-                style={{
-                  minWidth: layout.minTouchTarget,
-                  minHeight: layout.minTouchTarget,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <X size={layout.iconSizeMd} color={colors.textSecondary} />
-              </Pressable>
-            </View>
-            {children}
-          </ScrollView>
-        </GlassSurface>
-      </View>
+      <ModalSafeArea>
+        <SafeAreaView style={styles.backdrop}>
+          <GlassSurface
+            kind="sheet"
+            style={[
+              styles.sheet,
+              {
+                borderRadius: radii.lg,
+                padding: spacing.lg,
+              },
+            ]}
+          >
+            <ScrollView keyboardShouldPersistTaps="handled">
+              <View style={[styles.header, { marginBottom: spacing.md }]}>
+                <AppText variant="sectionHeading" style={styles.title}>
+                  {title}
+                </AppText>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('common.cancel')}
+                  onPress={onClose}
+                  style={{
+                    minWidth: layout.minTouchTarget,
+                    minHeight: layout.minTouchTarget,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <X size={layout.iconSizeMd} color={colors.textSecondary} />
+                </Pressable>
+              </View>
+              {children}
+            </ScrollView>
+          </GlassSurface>
+        </SafeAreaView>
+      </ModalSafeArea>
     </Modal>
   );
 }

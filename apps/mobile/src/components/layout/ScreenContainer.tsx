@@ -19,6 +19,8 @@ export function ScreenContainer({
 
   const content = scrollable ? (
     <ScrollView
+      automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
+      contentInsetAdjustmentBehavior="never"
       contentContainerStyle={[
         styles.scrollContent,
         {
@@ -46,7 +48,7 @@ export function ScreenContainer({
       <Reflection strength={0.35} />
       <KeyboardAvoidingView
         style={styles.fill}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' && !scrollable ? 'padding' : undefined}
       >
         {content}
       </KeyboardAvoidingView>

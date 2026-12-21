@@ -29,20 +29,21 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       'expo-router',
       'expo-font',
       'expo-notifications',
-      [
-        'expo-image-picker',
-        {
-          photosPermission: 'Choose a photo for your local profile.',
-          cameraPermission: false,
-          microphonePermission: false,
-        },
-      ],
+      // iOS plist mods run in reverse order. Audio owns the final microphone purpose string.
       [
         'expo-audio',
         {
           microphonePermission: 'Record your voice only when you choose to dictate text.',
           enableBackgroundRecording: false,
           enableBackgroundPlayback: false,
+        },
+      ],
+      [
+        'expo-image-picker',
+        {
+          photosPermission: 'Choose a photo for your local profile.',
+          cameraPermission: false,
+          microphonePermission: false,
         },
       ],
       'expo-localization',
