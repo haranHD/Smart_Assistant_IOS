@@ -1,11 +1,15 @@
+import { GlassSurface, Reflection } from '@/components/ui/GlassSurface';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 import Animated, { interpolate, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { SlidersHorizontal, Plus, Search } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText, AppTextInput } from '@/components/ui';
 import { lightColors as colors, useAppTheme } from '@/theme';
 import { TaskSymbol } from './TaskChrome';
+
+const circumference = 2 * Math.PI * 29;
 
 export function TodoHeader({
   total = 0,
@@ -18,8 +22,10 @@ export function TodoHeader({
 }) {
   const { t } = useTranslation();
   const title = t('screens.todo.title');
-  const { width } = useWindowDimensions();
-  const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
+  const { width, fontScale } = useWindowDimensions();
+  const fraction = total > 0 ? Math.min(1, Math.max(0, completed / total)) : 0;
+  const progress = Math.round(fraction * 100);
+  const diameter = 64 * Math.max(1, Math.min(fontScale, 1.5));
   const large = useAnimatedStyle(() => ({
     opacity: interpolate(offset.value, [0, 38], [1, 0], 'clamp'),
     transform: [{ translateY: interpolate(offset.value, [0, 46], [0, 8], 'clamp') }],
@@ -37,23 +43,46 @@ export function TodoHeader({
           {title}
         </Text>
       </Animated.View>
-      <View style={styles.progressCard}>
-        <View style={styles.row}>
-          <Text style={[styles.section, styles.fill]}>{t('screens.todo.progressTitle')}</Text>
-          <Text style={styles.percent}>{progress}%</Text>
+      <GlassSurface kind="progress" style={styles.progressCard}>
+        <Reflection />
+        <View style={styles.fill}>
+          <Text style={styles.section}>{t('screens.todo.progressTitle')}</Text>
+          <Text style={styles.meta}>{t('screens.todo.progress', { completed, total })}</Text>
         </View>
-        <Text style={styles.meta}>{t('screens.todo.progress', { completed, total })}</Text>
         <View
+          accessible
           accessibilityRole="progressbar"
           accessibilityLabel={t('screens.todo.progressTitle')}
           accessibilityValue={{ min: 0, max: 100, now: progress }}
-          style={styles.track}
+          style={[styles.ring, { width: diameter, height: diameter }]}
         >
-          <View
-            style={{ width: `${progress}%`, height: '100%', backgroundColor: colors.primary }}
-          />
+          <Svg
+            width={diameter}
+            height={diameter}
+            viewBox="0 0 64 64"
+            style={StyleSheet.absoluteFill}
+          >
+            <Circle cx={32} cy={32} r={29} fill="none" stroke={colors.track} strokeWidth={6} />
+            {fraction > 0 && (
+              <Circle
+                cx={32}
+                cy={32}
+                r={29}
+                fill="none"
+                stroke={colors.success}
+                strokeWidth={6}
+                strokeLinecap="round"
+                strokeDasharray={[circumference, circumference]}
+                strokeDashoffset={circumference * (1 - fraction)}
+                transform="rotate(-90 32 32)"
+              />
+            )}
+          </Svg>
+          <Text maxFontSizeMultiplier={1.5} style={styles.percent}>
+            {progress}%
+          </Text>
         </View>
-      </View>
+      </GlassSurface>
     </View>
   );
 }
@@ -197,26 +226,20 @@ const styles = StyleSheet.create({
     paddingRight: 46,
   },
   section: { color: colors.textPrimary, fontSize: 17, fontWeight: '600', lineHeight: 26 },
-  percent: { color: colors.primary, fontSize: 17, fontWeight: '600' },
-  meta: { color: colors.textSecondary, fontSize: 13, lineHeight: 20 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  percent: { color: colors.primary, fontSize: 15, fontWeight: '700' },
+  meta: { color: colors.primary, fontSize: 13, lineHeight: 20, marginTop: 3 },
   target: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.65 },
   progressCard: {
-    padding: 16,
-    gap: 3,
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-  },
-  track: {
-    height: 6,
-    borderRadius: 3,
-    marginTop: 9,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    gap: 12,
     overflow: 'hidden',
-    backgroundColor: colors.border,
+    borderRadius: 16,
   },
+  ring: { alignItems: 'center', justifyContent: 'center' },
   tools: { gap: 10, marginBottom: 2 },
   controls: { flexDirection: 'row', gap: 10 },
   stacked: { flexDirection: 'column' },

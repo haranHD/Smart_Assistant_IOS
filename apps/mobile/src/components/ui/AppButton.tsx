@@ -1,3 +1,4 @@
+import { glass } from '@/theme/glass';
 import {
   ActivityIndicator,
   Pressable,
@@ -47,11 +48,12 @@ export function AppButton({
       disabled={disabled || loading}
       style={({ pressed }) => [
         styles.base,
+        variant === 'primary' && styles.primary,
         {
           minHeight: layout.minTouchTarget,
           borderRadius: radii.md,
-          paddingHorizontal: spacing.lg,
-          paddingVertical: spacing.md,
+          paddingHorizontal: spacing.md,
+          paddingVertical: spacing.sm,
           backgroundColor:
             pressed && variant === 'primary' ? colors.primaryPressed : backgroundMap[variant],
           opacity: disabled || loading ? 0.55 : pressed && variant !== 'primary' ? 0.8 : 1,
@@ -73,7 +75,14 @@ export function AppButton({
 }
 
 const styles = StyleSheet.create({
+  primary: {
+    ...glass.shadow,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'transparent',
+    borderTopColor: glass.buttonRim,
+  },
   base: {
+    maxWidth: '100%',
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',

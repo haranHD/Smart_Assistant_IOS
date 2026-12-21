@@ -1,5 +1,5 @@
 import { Settings } from 'lucide-react-native';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useAppTheme } from '@/theme';
 import { AppText } from './AppText';
 
@@ -16,12 +16,16 @@ export function AppHeader({
   onPressSettings,
   settingsAccessibilityLabel = 'Settings',
 }: AppHeaderProps) {
+  const { width, fontScale } = useWindowDimensions();
   const { colors, spacing, layout } = useAppTheme();
 
   return (
     <View style={[styles.container, { paddingBottom: spacing.md }]}>
       <View style={styles.titleBlock}>
-        <AppText variant="mainTitle" accessibilityRole="header">
+        <AppText
+          variant={width / fontScale < 375 ? 'secondaryTitle' : 'mainTitle'}
+          accessibilityRole="header"
+        >
           {title}
         </AppText>
         {subtitle ? (

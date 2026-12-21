@@ -1,4 +1,8 @@
-import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedScrollHandler,
+  useReducedMotion,
+  useSharedValue,
+} from 'react-native-reanimated';
 import { InterReady } from '@/theme/fonts';
 import { QuickAdd, TaskNavigation } from '../tasks/TaskChrome';
 import { TaskRows } from '../tasks/TaskRows';
@@ -15,6 +19,7 @@ import { useState, useRef, useEffect, useContext, type ComponentRef } from 'reac
 import { useTranslation } from 'react-i18next';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import {
+  useWindowDimensions,
   AppState,
   Modal,
   View,
@@ -44,14 +49,14 @@ import {
 const line = { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' } as const;
 export function Planner({ kind }: { kind: Kind }) {
   const { t, i18n } = useTranslation();
+  const { width, height, fontScale } = useWindowDimensions();
+  const reduceMotion = useReducedMotion();
   const inter = useContext(InterReady);
   const todo = kind === 'todo';
   const offset = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((event) => {
     offset.value = event.contentOffset.y;
   });
-  const [barHeight, setBarHeight] = useState(60);
-  const quickInset = todo ? barHeight : 0;
   const locale = (i18n.resolvedLanguage ?? i18n.language) === 'ta' ? 'ta-IN' : 'en-IN';
   const tr = (key: string) => t('planner.' + key);
   const isTask = kind === 'todo' || kind === 'repetitive';
@@ -361,7 +366,13 @@ export function Planner({ kind }: { kind: Kind }) {
             multiline={multiline}
             style={
               multiline
-                ? { minHeight: kind === 'details' ? 260 : 120, textAlignVertical: 'top' }
+                ? {
+                    minHeight:
+                      kind === 'details'
+                        ? Math.min(260, height * 0.3)
+                        : Math.min(120, height * 0.17),
+                    textAlignVertical: 'top',
+                  }
                 : undefined
             }
           />
@@ -370,12 +381,14 @@ export function Planner({ kind }: { kind: Kind }) {
     );
   }
   function choices(options: string[], value: string, select: (v: string) => void) {
+    const stack = (width - 32) / fontScale < options.length * (locale === 'ta-IN' ? 116 : 94);
     return (
-      <View style={line}>
+      <View style={{ flexDirection: stack ? 'column' : 'row', gap: spacing.sm }}>
         {options.map((k) => (
           <AppButton
             key={k}
             title={tr(k)}
+            style={{ flex: stack ? undefined : 1, paddingHorizontal: spacing.xs }}
             accessibilityState={{ selected: value === k }}
             variant={value === k ? 'primary' : 'secondary'}
             disabled={save.isPending}
@@ -430,7 +443,7 @@ export function Planner({ kind }: { kind: Kind }) {
             }
             contentContainerStyle={{
               gap: spacing.md,
-              paddingBottom: voiceActionClearance + quickInset,
+              paddingBottom: voiceActionClearance,
             }}
           >
             {kind === 'todo' ? (
@@ -447,17 +460,17 @@ export function Planner({ kind }: { kind: Kind }) {
                   onFilter={setFilter}
                   add={() => open(null)}
                 />
+                <QuickAdd busy={save.isPending} add={quickAdd} />
               </>
             ) : (
               <>
                 <AppHeader
                   title={t('screens.' + kind + '.title')}
-                  subtitle={t('screens.' + kind + '.subtitle')}
                   onPressSettings={() => router.navigate('/settings')}
                   settingsAccessibilityLabel={t('screens.settings.title')}
                 />
                 <View style={line}>
-                  <View style={{ flex: 1 }}>
+                  <View style={{ flexGrow: 1, flexBasis: 148 }}>
                     <AppTextInput
                       accessibilityLabel={tr('search')}
                       placeholder={tr('search')}
@@ -613,30 +626,24 @@ export function Planner({ kind }: { kind: Kind }) {
             )}
             {pager(page)}
           </Animated.ScrollView>
-          {todo && (
-            <>
-              <TaskNavigation offset={offset} settings={() => router.navigate('/settings')} />
-              <QuickAdd busy={save.isPending} add={quickAdd} measure={setBarHeight} />
-            </>
-          )}
+          {todo && <TaskNavigation offset={offset} settings={() => router.navigate('/settings')} />}
           {/* The navigator already excludes the tab bar and bottom inset from this scene. */}
           <VoiceActionButton
-            bottomInset={quickInset}
             accessibilityLabel={t('voice.buttonLabel')}
             onPress={() => setVoice(true)}
           />
           {editing === undefined && assistant}
           <Modal
             visible={editing !== undefined}
-            animationType="slide"
+            animationType={reduceMotion ? 'none' : 'slide'}
             presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : 'fullScreen'}
             allowSwipeDismissal={
               isTask && Platform.OS === 'ios' && !save.isPending && !isDirty && !confirm
             }
             onRequestClose={cancel}
           >
-            <ScreenContainer>
-              <View style={{ gap: 16 }}>
+            <ScreenContainer form>
+              <View style={{ flexGrow: 1, gap: spacing.lg }}>
                 {isTask && (
                   <View
                     style={{
@@ -659,14 +666,6 @@ export function Planner({ kind }: { kind: Kind }) {
                 </View>
                 {confirm !== 'discard' ? (
                   <>
-                    <AppButton
-                      variant="secondary"
-                      title={t('voice.buttonLabel')}
-                      disabled={save.isPending}
-                      onPress={() => {
-                        if (!lock.current) setVoice(true);
-                      }}
-                    />
                     {field('title')}
                     {field('description', true)}
                     {kind === 'reminder' ? (
@@ -688,7 +687,7 @@ export function Planner({ kind }: { kind: Kind }) {
                           setValue('repeat', v, { shouldDirty: true });
                         })}
                         {field('when')}
-                        <AppText>{tr('link')}</AppText>
+                        <AppText variant="metadata">{tr('link')}</AppText>
                         {offPage && linked.data && (
                           <AppText>
                             ✓ {linkPath === 'tasks' ? '' : tr('repeats') + ' '}
@@ -737,10 +736,12 @@ export function Planner({ kind }: { kind: Kind }) {
                     ) : null}
                     {kind !== 'details' && kind !== 'reminder' ? (
                       <>
-                        <AppText>{tr('priority')}</AppText>
-                        {choices(['low', 'normal', 'high'], priority, (v) =>
-                          setValue('priority', v, { shouldDirty: true }),
-                        )}
+                        <View style={{ gap: spacing.sm }}>
+                          <AppText variant="metadata">{tr('priority')}</AppText>
+                          {choices(['low', 'normal', 'high'], priority, (v) =>
+                            setValue('priority', v, { shouldDirty: true }),
+                          )}
+                        </View>
                       </>
                     ) : null}
                     {kind === 'repetitive' ? (
@@ -800,7 +801,6 @@ export function Planner({ kind }: { kind: Kind }) {
                   </AppCard>
                 ) : (
                   <>
-                    <AppButton title={tr('save')} loading={save.isPending} onPress={submit} />
                     {editing ? (
                       <AppButton
                         variant="ghost"
@@ -809,6 +809,17 @@ export function Planner({ kind }: { kind: Kind }) {
                         onPress={() => setConfirm('remove')}
                       />
                     ) : null}
+                    <View style={{ marginTop: 'auto', gap: spacing.lg }}>
+                      <VoiceActionButton
+                        inline
+                        accessibilityLabel={t('voice.buttonLabel')}
+                        disabled={save.isPending}
+                        onPress={() => {
+                          if (!lock.current) setVoice(true);
+                        }}
+                      />
+                      <AppButton title={tr('save')} loading={save.isPending} onPress={submit} />
+                    </View>
                   </>
                 )}
               </View>

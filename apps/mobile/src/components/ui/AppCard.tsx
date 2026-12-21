@@ -1,34 +1,11 @@
-import { StyleSheet, View, type ViewProps } from 'react-native';
-import { useAppTheme } from '@/theme';
+import type { ViewProps } from 'react-native';
+import { spacing } from '@/theme';
+import { GlassSurface } from './GlassSurface';
 
 export interface AppCardProps extends ViewProps {
   padded?: boolean;
 }
 
-export function AppCard({ padded = true, style, children, ...rest }: AppCardProps) {
-  const { colors, radii, spacing } = useAppTheme();
-
-  return (
-    <View
-      style={[
-        styles.card,
-        {
-          backgroundColor: colors.surface,
-          borderColor: colors.border,
-          borderRadius: radii.lg,
-          padding: padded ? spacing.lg : 0,
-        },
-        style,
-      ]}
-      {...rest}
-    >
-      {children}
-    </View>
-  );
+export function AppCard({ padded = true, style, ...props }: AppCardProps) {
+  return <GlassSurface style={[padded && { padding: spacing.lg }, style]} {...props} />;
 }
-
-const styles = StyleSheet.create({
-  card: {
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-});

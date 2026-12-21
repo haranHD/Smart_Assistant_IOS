@@ -1,8 +1,8 @@
 export const navigationColors = {
   surface: '#FFFFFF',
-  border: '#E8E6E1',
-  inactive: '#626B73',
-  todo: { background: '#E8EEF5', active: '#344B63' },
+  border: '#D9E3EC',
+  inactive: '#253C50',
+  todo: { background: '#DCE8F2', active: '#466A84' },
   repetitive: { background: '#E5EDE5', active: '#526B58' },
   details: { background: '#F2EBE1', active: '#897153' },
   reminder: { background: '#EDE8F5', active: '#716286' },
@@ -10,21 +10,22 @@ export const navigationColors = {
 
 export const lightColors = {
   primary: navigationColors.todo.active,
-  voiceAction: '#334E68',
+  voiceAction: navigationColors.todo.active,
+  track: '#B9CDDD',
   accent: navigationColors.todo.active,
   danger: '#913F40',
   primaryPressed: '#283D52',
-  background: '#F8F7F4',
+  background: '#EFF4F8',
   surface: navigationColors.surface,
   white: navigationColors.surface,
-  surfaceSecondary: '#F1F0EC',
-  textPrimary: '#262B30',
-  textSecondary: '#626B73',
+  surfaceSecondary: '#F6F9FC',
+  textPrimary: navigationColors.inactive,
+  textSecondary: '#64748B',
   muted: '#666E77',
   border: navigationColors.border,
-  controlOutline: '#626B73',
-  divider: '#E5E5E0',
-  settingsTint: '#EDF0F3',
+  controlOutline: '#64748B',
+  divider: navigationColors.border,
+  settingsTint: navigationColors.todo.background,
   success: '#59755F',
   successBackground: '#E5EDE5',
   successText: '#405B47',
@@ -36,16 +37,6 @@ export const lightColors = {
   errorText: '#913F40',
 };
 export type ThemeColors = Record<keyof typeof lightColors, string>;
-
-export const slateLight = {
-  ...lightColors,
-  background: '#F3F6F9',
-  border: '#D2DAE4',
-  textPrimary: '#182230',
-  textSecondary: '#586779',
-  surfaceSecondary: navigationColors.todo.background,
-  track: 'rgba(255, 255, 255, 0.22)',
-};
 
 export const taskColors = lightColors;
 export const priorityColors = {

@@ -1,3 +1,5 @@
+import { useGlass } from '@/components/ui/GlassSurface';
+import { useState } from 'react';
 import { useTextStyle } from '@/theme/fonts';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { useAppTheme } from '@/theme';
@@ -11,6 +13,8 @@ export interface AppTextInputProps extends TextInputProps {
 export function AppTextInput({ label, errorMessage, style, ...rest }: AppTextInputProps) {
   const { colors, radii, spacing, layout } = useAppTheme();
 
+  const surface = useGlass();
+  const [focused, setFocused] = useState(false);
   const inputStyle = useTextStyle(
     'input',
     rest.value || rest.defaultValue || rest.placeholder || '',
@@ -18,19 +22,20 @@ export function AppTextInput({ label, errorMessage, style, ...rest }: AppTextInp
   return (
     <View style={styles.container}>
       {label ? (
-        <AppText variant="caption" tone="secondary" style={{ marginBottom: spacing.xs }}>
+        <AppText variant="metadata" style={{ marginBottom: spacing.sm }}>
           {label}
         </AppText>
       ) : null}
       <TextInput
+        accessibilityLabel={label || rest.placeholder}
         placeholderTextColor={colors.textSecondary}
         style={[
           inputStyle,
           {
             minHeight: layout.minTouchTarget,
-            backgroundColor: colors.surface,
+            backgroundColor: surface.input,
             color: colors.textPrimary,
-            borderColor: errorMessage ? colors.error : colors.border,
+            borderColor: errorMessage ? colors.error : focused ? colors.primary : colors.border,
             borderWidth: 1,
             borderRadius: radii.md,
             paddingHorizontal: spacing.md,
@@ -39,6 +44,14 @@ export function AppTextInput({ label, errorMessage, style, ...rest }: AppTextInp
           style,
         ]}
         {...rest}
+        onFocus={(event) => {
+          setFocused(true);
+          rest.onFocus?.(event);
+        }}
+        onBlur={(event) => {
+          setFocused(false);
+          rest.onBlur?.(event);
+        }}
       />
       {errorMessage ? (
         <AppText variant="caption" tone="error" style={{ marginTop: spacing.xs }}>

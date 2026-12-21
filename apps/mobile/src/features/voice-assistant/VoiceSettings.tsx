@@ -1,4 +1,4 @@
-import { lightColors } from '@/theme';
+import { GlassSurface } from '@/components/ui/GlassSurface';
 import { useEffect, useState } from 'react';
 import { AppState, View, Platform, Switch } from 'react-native';
 import { getRecordingPermissionsAsync } from 'expo-audio';
@@ -59,7 +59,7 @@ export function VoiceSettings() {
   }, []);
   const choices = voices.filter((v) => v.language.toLowerCase().startsWith(p.output));
   return (
-    <View style={{ gap: 12, padding: 16, borderRadius: 18, backgroundColor: lightColors.surface }}>
+    <GlassSurface style={{ gap: 12, padding: 16 }}>
       <AppText variant="sectionHeading">{t('voice.modalTitle')}</AppText>
       <AppText>{t('voice.input')}</AppText>
       <Options
@@ -104,6 +104,6 @@ export function VoiceSettings() {
       <AppText>{t('voice.mic') + ' · ' + t('voice.' + status)}</AppText>
       <AppButton title={t('voice.refresh')} onPress={() => void refresh()} />
       {failed && <AppText tone="error">{t('voice.storage')}</AppText>}
-    </View>
+    </GlassSurface>
   );
 }

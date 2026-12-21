@@ -18,9 +18,6 @@ export function About() {
       <View style={{ alignItems: 'center', gap: 12 }}>
         <Image source={icon} style={{ width: 80, height: 80, borderRadius: 18 }} />
         <AppText variant="sectionHeading">{config?.name ?? t('app.name')}</AppText>
-        <AppText tone="secondary" style={{ textAlign: 'center' }}>
-          {t('account.description')}
-        </AppText>
       </View>
       <Group>
         {config?.version ? <Row label={t('account.version')} value={config.version} /> : null}

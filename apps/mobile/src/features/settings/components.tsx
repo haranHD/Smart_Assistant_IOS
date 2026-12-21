@@ -1,3 +1,4 @@
+import { GlassSurface, Reflection } from '@/components/ui/GlassSurface';
 import { Children, type ReactNode } from 'react';
 import { Stack } from 'expo-router';
 import {
@@ -18,6 +19,7 @@ export function Page({ title, children }: { title: string; children: ReactNode }
   const { t } = useTranslation();
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1 }}>
+      <Reflection strength={0.35} />
       <Stack.Screen
         options={{
           title: t('account.' + title),
@@ -57,24 +59,26 @@ export function Group({
           {label}
         </AppText>
       ) : null}
-      <View style={{ backgroundColor: colors.surface, borderRadius: radii.lg, overflow: 'hidden' }}>
-        {Children.toArray(children).map((child, i) => (
-          <View key={i}>
-            {i > 0 ? (
-              <View
-                style={{
-                  height: StyleSheet.hairlineWidth,
-                  marginLeft: 16,
-                  backgroundColor: colors.divider,
-                }}
-              />
-            ) : null}
-            {child}
-          </View>
-        ))}
-      </View>
+      <GlassSurface>
+        <View style={{ borderRadius: radii.lg - 1, overflow: 'hidden' }}>
+          {Children.toArray(children).map((child, i) => (
+            <View key={i}>
+              {i > 0 ? (
+                <View
+                  style={{
+                    height: StyleSheet.hairlineWidth,
+                    marginLeft: 16,
+                    backgroundColor: colors.divider,
+                  }}
+                />
+              ) : null}
+              {child}
+            </View>
+          ))}
+        </View>
+      </GlassSurface>
       {foot ? (
-        <AppText tone="secondary" variant="caption" style={{ marginHorizontal: 12 }}>
+        <AppText tone="accent" variant="caption" style={{ marginHorizontal: 12 }}>
           {foot}
         </AppText>
       ) : null}
@@ -110,7 +114,7 @@ export function Row({
       aria-pressed={selected}
       onPress={onPress}
       style={({ pressed }) => ({
-        backgroundColor: pressed ? colors.surfaceSecondary : colors.surface,
+        backgroundColor: pressed ? colors.surfaceSecondary : 'transparent',
         paddingHorizontal: 15,
         paddingVertical: 12,
         gap: 12,
@@ -180,9 +184,9 @@ export function Result({
   const { t } = useTranslation();
   return mutation.isPending ? (
     <ActivityIndicator />
-  ) : mutation.isError || mutation.isSuccess ? (
-    <AppText accessibilityLiveRegion="polite" tone={mutation.isError ? 'error' : 'success'}>
-      {t(mutation.isError ? 'planner.failed' : 'planner.saved')}
+  ) : mutation.isError ? (
+    <AppText accessibilityLiveRegion="polite" tone="error">
+      {t('planner.failed')}
     </AppText>
   ) : null;
 }

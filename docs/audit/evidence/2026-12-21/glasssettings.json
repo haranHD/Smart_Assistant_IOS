@@ -1,0 +1,342 @@
+[
+  {
+    "text": "Settings\nSet up your profile\nPersonal profile\nPreferences\nLanguage\nEnglish\nNotifications\nOff\nTask preferences\nVoice Assistant\nVoice input\nEnglish\nதமிழ்\n✓ Auto\nSpoken responses\n✓ English\nதமிழ்\nNo compatible voice available. Check device speech settings and retry.\nPlayback speed\n0.75×\n✓ 1×\n1.25×\nMicrophone · Allowed\nCheck voices and permission\nPrivacy & security\nPrivacy information\nSupport & information\nHelp & support\n",
+    "controls": [
+      [
+        "heading",
+        "Settings",
+        97,
+        34
+      ],
+      [
+        "button",
+        "Set up your profile\nPerso",
+        356,
+        78
+      ],
+      [
+        "button",
+        "Language\nEnglish",
+        356,
+        54
+      ],
+      [
+        "button",
+        "Notifications\nOff",
+        356,
+        54
+      ],
+      [
+        "button",
+        "Task preferences",
+        356,
+        54
+      ],
+      [
+        "button",
+        "English",
+        77,
+        44
+      ],
+      [
+        "button",
+        "தமிழ்",
+        71,
+        44
+      ],
+      [
+        "button",
+        "Auto",
+        77,
+        44
+      ],
+      [
+        "switch",
+        "Spoken responses",
+        40,
+        20
+      ],
+      [
+        "button",
+        "English",
+        96,
+        44
+      ],
+      [
+        "button",
+        "தமிழ்",
+        71,
+        44
+      ],
+      [
+        "button",
+        "0.75×",
+        66,
+        44
+      ],
+      [
+        "button",
+        "1×",
+        59,
+        44
+      ],
+      [
+        "button",
+        "1.25×",
+        64,
+        44
+      ],
+      [
+        "button",
+        "Check voices and permission",
+        324,
+        44
+      ],
+      [
+        "button",
+        "Privacy information",
+        356,
+        54
+      ],
+      [
+        "button",
+        "Help & support",
+        356,
+        54
+      ],
+      [
+        "button",
+        "About",
+        356,
+        54
+      ]
+    ]
+  },
+  {
+    "text": "Profile\nSet up your profile\nPersonal profile\nFull name\nNot added\nEmail\nNot added\nLanguage\nEnglish\nEdit profile",
+    "controls": [
+      [
+        "heading",
+        "Profile",
+        76,
+        34
+      ],
+      [
+        "button",
+        "Language\nEnglish",
+        356,
+        52
+      ],
+      [
+        "button",
+        "Edit profile",
+        358,
+        44
+      ]
+    ]
+  },
+  {
+    "text": "Language\nLanguage\nEnglish\nதமிழ்\nChoose the interface language. User-created notes and tasks remain in their original language.",
+    "controls": [
+      [
+        "heading",
+        "Language",
+        118,
+        34
+      ],
+      [
+        "button",
+        "English",
+        356,
+        52
+      ],
+      [
+        "button",
+        "தமிழ்",
+        356,
+        52
+      ]
+    ]
+  },
+  {
+    "text": "அமைப்புகள்\nசுயவிவரத்தை அமைக்கவும்\nதனிப்பட்ட சுயவிவரம்\nவிருப்பங்கள்\nமொழி\nதமிழ்\nஅறிவிப்புகள்\nநிறுத்தம்\nபணி விருப்பங்கள்\nகுரல் உதவியாளர்\nகுரல் உள்ளீடு\nEnglish\nதமிழ்\n✓ தானாக\nகுரல் வெளியீடு\n✓ English\nதமிழ்\nMicrosoft David - English (United States) · en-US\nMicrosoft Mark - English (United States) · en-US\nMicrosoft Zira - English (United States) · en-US\nபேச்சு வேகம்\n0.75×\n✓ 1×\n1.25×\nஒலிவாங்கி · அனுமதிக்கப்பட்டது\nகுரல்கள் மற",
+    "controls": [
+      [
+        "heading",
+        "அமைப்புகள்",
+        193,
+        39
+      ],
+      [
+        "button",
+        "சுயவிவரத்தை அமைக்கவும்\nதன",
+        356,
+        102
+      ],
+      [
+        "button",
+        "மொழி\nதமிழ்",
+        356,
+        54
+      ],
+      [
+        "button",
+        "அறிவிப்புகள்\nநிறுத்தம்",
+        356,
+        54
+      ],
+      [
+        "button",
+        "பணி விருப்பங்கள்",
+        356,
+        54
+      ],
+      [
+        "button",
+        "English",
+        77,
+        44
+      ],
+      [
+        "button",
+        "தமிழ்",
+        71,
+        44
+      ],
+      [
+        "button",
+        "தானாக",
+        110,
+        44
+      ],
+      [
+        "switch",
+        "குரல் வெளியீடு",
+        40,
+        20
+      ],
+      [
+        "button",
+        "English",
+        96,
+        44
+      ],
+      [
+        "button",
+        "தமிழ்",
+        71,
+        44
+      ],
+      [
+        "button",
+        "Microsoft David - English (United States) · en-US",
+        324,
+        60
+      ],
+      [
+        "button",
+        "Microsoft Mark - English (United States) · en-US",
+        324,
+        60
+      ],
+      [
+        "button",
+        "Microsoft Zira - English (United States) · en-US",
+        324,
+        60
+      ],
+      [
+        "button",
+        "0.75×",
+        66,
+        44
+      ],
+      [
+        "button",
+        "1×",
+        59,
+        44
+      ],
+      [
+        "button",
+        "1.25×",
+        64,
+        44
+      ],
+      [
+        "button",
+        "குரல்கள் மற்றும் அனுமதி சரிபார்க்கவும்",
+        324,
+        64
+      ],
+      [
+        "button",
+        "தனியுரிமை விவரங்கள்",
+        356,
+        54
+      ],
+      [
+        "button",
+        "உதவி மற்றும் ஆதரவு",
+        356,
+        54
+      ],
+      [
+        "button",
+        "செயலி பற்றி",
+        356,
+        54
+      ]
+    ]
+  },
+  {
+    "text": "சுயவிவரம்\nசுயவிவரத்தை அமைக்கவும்\nதனிப்பட்ட சுயவிவரம்\nமுழுப் பெயர்\nசேர்க்கவில்லை\nமின்னஞ்சல்\nசேர்க்கவில்லை\nமொழி\nதமிழ்\nசுயவிவரத்தைத் திருத்து",
+    "controls": [
+      [
+        "heading",
+        "சுயவிவரம்",
+        163,
+        39
+      ],
+      [
+        "button",
+        "மொழி\nதமிழ்",
+        356,
+        52
+      ],
+      [
+        "button",
+        "சுயவிவரத்தைத் திருத்து",
+        358,
+        44
+      ]
+    ]
+  },
+  {
+    "text": "மொழி\nமொழி\nEnglish\nதமிழ்\nபயனர் இடைமுக மொழியைத் தேர்ந்தெடுக்கவும். நீங்கள் உள்ளிடும் குறிப்புகள் அதன் அசல் மொழியிலேயே பாதுகாக்கப்படும்.",
+    "controls": [
+      [
+        "heading",
+        "மொழி",
+        102,
+        39
+      ],
+      [
+        "button",
+        "English",
+        356,
+        52
+      ],
+      [
+        "button",
+        "தமிழ்",
+        356,
+        52
+      ]
+    ]
+  },
+  {
+    "net": [],
+    "errors": []
+  }
+]

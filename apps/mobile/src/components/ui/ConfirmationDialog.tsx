@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useAppTheme } from '@/theme';
 import { AppButton } from './AppButton';
@@ -19,12 +20,13 @@ export function ConfirmationDialog({
   visible,
   title,
   message,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
+  confirmLabel,
+  cancelLabel,
   destructive = false,
   onConfirm,
   onCancel,
 }: ConfirmationDialogProps) {
+  const { t } = useTranslation();
   const { spacing } = useAppTheme();
 
   return (
@@ -34,13 +36,13 @@ export function ConfirmationDialog({
       </AppText>
       <View style={[styles.actions, { marginTop: spacing.xl, gap: spacing.md }]}>
         <AppButton
-          title={cancelLabel}
+          title={cancelLabel ?? t('common.cancel')}
           variant="secondary"
           onPress={onCancel}
           style={styles.button}
         />
         <AppButton
-          title={confirmLabel}
+          title={confirmLabel ?? t('common.confirm')}
           variant={destructive ? 'danger' : 'primary'}
           onPress={onConfirm}
           style={styles.button}
@@ -53,9 +55,11 @@ export function ConfirmationDialog({
 const styles = StyleSheet.create({
   actions: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'flex-end',
   },
   button: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: 116,
   },
 });

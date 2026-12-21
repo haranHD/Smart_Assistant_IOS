@@ -1,3 +1,5 @@
+import { glass } from '@/theme/glass';
+import { GlassSurface } from '@/components/ui/GlassSurface';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -146,11 +148,7 @@ function TaskRow({ item, busy, edit, toggle, remove, schedule, flag }: Actions &
         >
           <Animated.View style={[styles.copy, textStyle]}>
             <Text style={[styles.title, done && styles.completed]}>{item.title}</Text>
-            {!!item.description && (
-              <Text numberOfLines={2} style={styles.meta}>
-                {item.description}
-              </Text>
-            )}
+            {!!item.description && <Text style={styles.meta}>{item.description}</Text>}
             <View style={styles.metaRow}>
               {flagged && (
                 <TaskSymbol name="flag.fill" fallback={Flag} size={14} color={colors.errorText} />
@@ -206,14 +204,16 @@ export function TaskRows({ rows, ...actions }: Actions & { rows: Item[] }) {
   function group(items: Item[]) {
     if (!items.length) return null;
     return (
-      <View style={styles.group}>
-        {items.map((item, index) => (
-          <View key={item.source + '-' + item.id}>
-            {index > 0 && <View style={styles.divider} />}
-            <TaskRow {...actions} item={item} toggle={toggle} />
-          </View>
-        ))}
-      </View>
+      <GlassSurface>
+        <View style={styles.group}>
+          {items.map((item, index) => (
+            <View key={item.source + '-' + item.id}>
+              {index > 0 && <View style={styles.divider} />}
+              <TaskRow {...actions} item={item} toggle={toggle} />
+            </View>
+          ))}
+        </View>
+      </GlassSurface>
     );
   }
   return (
@@ -231,11 +231,8 @@ export function TaskRows({ rows, ...actions }: Actions & { rows: Item[] }) {
 
 const styles = StyleSheet.create({
   group: {
-    borderRadius: 16,
+    borderRadius: 15,
     overflow: 'hidden',
-    backgroundColor: colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
   },
   divider: { marginLeft: 44, height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
   heading: {
@@ -245,12 +242,12 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     marginTop: 6,
   },
-  row: { flexDirection: 'row', backgroundColor: colors.surface },
+  row: { flexDirection: 'row', backgroundColor: glass.row },
   body: {
     flex: 1,
     flexDirection: 'row',
     gap: 10,
-    paddingVertical: 12,
+    paddingVertical: 8,
     paddingRight: 14,
     alignItems: 'center',
   },
@@ -272,6 +269,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   flag: { backgroundColor: colors.primary },
-  schedule: { backgroundColor: '#5856D6' },
-  delete: { backgroundColor: '#D9342B' },
+  schedule: { backgroundColor: colors.primary },
+  delete: { backgroundColor: colors.danger },
 });

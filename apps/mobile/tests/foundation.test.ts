@@ -51,10 +51,10 @@ describe('Mobile Phase 1 foundation', () => {
       return [colors.primary, colors.background, colors.surface].join(',');
     }
     const probe = createElement(Palette);
-    expect(renderToStaticMarkup(probe)).toBe('#344B63,#F8F7F4,#FFFFFF');
+    expect(renderToStaticMarkup(probe)).toBe('#466A84,#EFF4F8,#FFFFFF');
     expect(
       renderToStaticMarkup(createElement(ScreenColors.Provider, { value: taskColors }, probe)),
-    ).toBe('#344B63,#F8F7F4,#FFFFFF');
+    ).toBe('#466A84,#EFF4F8,#FFFFFF');
   });
 });
 
@@ -62,10 +62,14 @@ it('keeps primary actions, feedback text and priorities readable on their surfac
   const c = lightColors;
   expect(taskColors).toBe(c);
   expect(c.primaryPressed).toBe('#283D52');
-  expect(c.textPrimary).toBe('#262B30');
-  expect(c.textSecondary).toBe('#626B73');
-  expect(c.surfaceSecondary).toBe('#F1F0EC');
-  expect(c.border).toBe('#E8E6E1');
+  expect(c.textPrimary).toBe('#253C50');
+  expect(c.textSecondary).toBe('#64748B');
+  expect(c.surfaceSecondary).toBe('#F6F9FC');
+  expect(c.border).toBe('#D9E3EC');
+  expect(c.track).toBe('#B9CDDD');
+  expect(c.voiceAction).toBe(c.primary);
+  expect(navigationColors.todo.background).toBe('#DCE8F2');
+  expect(navigationColors.inactive).toBe(c.textPrimary);
   function luminance(hex: string) {
     return [0.2126, 0.7152, 0.0722].reduce((sum, weight, i) => {
       const n = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255;
@@ -75,6 +79,9 @@ it('keeps primary actions, feedback text and priorities readable on their surfac
   function contrast(ink: string, surface: string) {
     return (luminance(surface) + 0.05) / (luminance(ink) + 0.05);
   }
+  expect(
+    contrast(navigationColors.inactive, navigationColors.todo.background),
+  ).toBeGreaterThanOrEqual(4.5);
   for (const role of ['success', 'warning', 'error'] as const)
     expect(contrast(c[`${role}Text`], c[`${role}Background`])).toBeGreaterThanOrEqual(4.5);
   for (const priority of ['high', 'normal', 'low']) {

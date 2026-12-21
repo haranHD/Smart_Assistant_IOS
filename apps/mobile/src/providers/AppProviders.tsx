@@ -1,3 +1,4 @@
+import { GlassProvider } from '@/components/ui/GlassSurface';
 import { loadPrefs } from '@/features/voice-assistant/services';
 import { ApiClientError } from '@/services/api/client';
 import { PreferenceBridge } from '@/features/settings/PreferenceBridge';
@@ -52,7 +53,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
         <I18nextProvider i18n={i18n}>
           <PreferenceBridge />
           <StatusBar style="dark" />
-          {children}
+          <GlassProvider>{children}</GlassProvider>
         </I18nextProvider>
       </QueryClientProvider>
     </SafeAreaProvider>

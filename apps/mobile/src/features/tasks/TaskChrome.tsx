@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { BlurView } from 'expo-blur';
+import { FrostedLayer, useGlass } from '@/components/ui/GlassSurface';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 import { PlusCircle, Settings, type LucideIcon } from 'lucide-react-native';
@@ -47,11 +47,12 @@ export function TaskNavigation({
         importantForAccessibility="no-hide-descendants"
         style={[StyleSheet.absoluteFill, compact]}
       >
-        <BlurView intensity={90} tint="systemChromeMaterial" style={styles.material}>
+        <View style={styles.material}>
+          <FrostedLayer kind="header" radius={0} />
           <Text numberOfLines={1} adjustsFontSizeToFit style={styles.compact}>
             {t('screens.todo.title')}
           </Text>
-        </BlurView>
+        </View>
       </Animated.View>
       <Pressable
         accessibilityLabel={t('screens.settings.title')}
@@ -68,13 +69,12 @@ export function TaskNavigation({
 export function QuickAdd({
   busy,
   add,
-  measure,
 }: {
   busy: boolean;
   add: (title: string) => Promise<boolean>;
-  measure: (height: number) => void;
 }) {
   const { t } = useTranslation();
+  const surface = useGlass();
   const [title, setTitle] = useState('');
   const [saving, setSaving] = useState(false);
   const disabled = busy || saving || !title.trim();
@@ -88,12 +88,7 @@ export function QuickAdd({
     }
   }
   return (
-    <BlurView
-      tint="systemChromeMaterial"
-      intensity={90}
-      onLayout={(event) => measure(event.nativeEvent.layout.height)}
-      style={styles.quick}
-    >
+    <View style={styles.quick}>
       <TextInput
         value={title}
         onChangeText={setTitle}
@@ -104,7 +99,7 @@ export function QuickAdd({
         accessibilityLabel={t('screens.todo.quickAdd')}
         returnKeyType="done"
         onSubmitEditing={submit}
-        style={styles.input}
+        style={[styles.input, { backgroundColor: surface.input }]}
       />
       <Pressable
         accessibilityRole="button"
@@ -120,7 +115,7 @@ export function QuickAdd({
       >
         <TaskSymbol name="plus.circle.fill" fallback={PlusCircle} size={34} />
       </Pressable>
-    </BlurView>
+    </View>
   );
 }
 const styles = StyleSheet.create({
@@ -146,26 +141,12 @@ const styles = StyleSheet.create({
   compact: { fontSize: 17, fontWeight: '600', color: colors.textPrimary },
   target: { width: 44, height: 44, justifyContent: 'center', alignItems: 'center' },
   pressed: { opacity: 0.65 },
-  quick: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    overflow: 'hidden',
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-  },
+  quick: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   input: {
     flex: 1,
     minWidth: 0,
     minHeight: 44,
     borderRadius: 22,
-    backgroundColor: colors.surface,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
     color: colors.textPrimary,

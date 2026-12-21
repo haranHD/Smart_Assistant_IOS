@@ -158,7 +158,7 @@ function Editor({ data, photo }: { data: PersonalProfile; photo: string | null }
             />
           ) : null}
         </View>
-        <AppText tone="secondary" variant="caption">
+        <AppText tone="accent" variant="caption">
           {a('local')}
         </AppText>
         {message === 'galleryDenied' ? (

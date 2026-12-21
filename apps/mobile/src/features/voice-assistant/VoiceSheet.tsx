@@ -1,3 +1,5 @@
+import { glass } from '@/theme/glass';
+import { useGlass, Reflection } from '@/components/ui/GlassSurface';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AppState,
@@ -21,7 +23,7 @@ import {
 } from 'expo-audio';
 import { useTranslation } from 'react-i18next';
 import { AppText, AppButton, AppTextInput } from '@/components/ui';
-import { ScreenColors, taskColors as c } from '@/theme';
+import { ScreenColors, spacing, taskColors as c } from '@/theme';
 import { ApiClientError } from '@/services/api/client';
 import { cleanup, upload, useVoicePrefs, output } from './services';
 import { playTamilReview } from './tamilReview';
@@ -237,6 +239,7 @@ export function VoiceSheet({
     }
   }
   const recording = phase === 'recording';
+  const surface = useGlass();
   const busy = phase === 'permission' || phase === 'processing';
   const speaking = phase === 'speaking';
   const available = !busy && !recording && !speaking;
@@ -244,21 +247,25 @@ export function VoiceSheet({
     <Modal visible transparent animationType="none" onRequestClose={dismiss}>
       <ScreenColors.Provider value={c}>
         <KeyboardAvoidingView
-          style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(25,35,46,.32)' }}
+          style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: glass.scrim }}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
           <SafeAreaView
             edges={['bottom']}
             style={{
               maxHeight: '92%',
-              backgroundColor: c.background,
+              backgroundColor: surface.sheet,
+              overflow: 'hidden',
+              borderTopWidth: 1,
+              borderTopColor: glass.rim,
               borderTopLeftRadius: 26,
               borderTopRightRadius: 26,
             }}
           >
+            <Reflection />
             <ScrollView
               keyboardShouldPersistTaps="handled"
-              contentContainerStyle={{ padding: 22, gap: 14 }}
+              contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}
             >
               <AppText variant="sectionHeading">{tr('modalTitle')}</AppText>
               {busy ? (
@@ -296,7 +303,7 @@ export function VoiceSheet({
                 {recording ? ' · ' + Math.floor(state.durationMillis / 1000) + ' / 60 s' : ''}
               </AppText>
               {recording && typeof state.metering === 'number' && (
-                <View style={{ height: 6, backgroundColor: '#EDE8F5' }}>
+                <View style={{ height: 6, backgroundColor: c.track }}>
                   <View
                     style={{
                       height: 6,
