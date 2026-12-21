@@ -319,9 +319,16 @@ export function Planner({ kind }: { kind: Kind }) {
       return false;
     }
   }
-  async function quickAdd(title: string) {
-    const draft = { ...initial(), title, priority: prefs?.defaultPriority ?? 'normal' };
-    const saved = await commit('post', paths.todo, payload('todo', draft));
+  function quickAdd(title: string) {
+    return createTodo({ ...initial(), title, priority: prefs?.defaultPriority ?? 'normal' });
+  }
+  async function createTodo(draft: Draft) {
+    let saved = false;
+    try {
+      saved = await commit('post', paths.todo, payload('todo', draft));
+    } catch {
+      setMessage('checkFields');
+    }
     // Bring the save result into view even when adding from the end of a long list.
     scroll.current?.scrollTo({ y: 0, animated: !reduceMotion });
     return saved;
@@ -539,6 +546,7 @@ export function Planner({ kind }: { kind: Kind }) {
               rows={rows}
               busy={save.isPending}
               edit={open}
+              duplicate={(row) => void createTodo(initial(row))}
               schedule={schedule}
               remove={requestRemove}
               flag={(row) => {

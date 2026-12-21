@@ -1,8 +1,9 @@
+import { AppButton, AppModal } from '@/components/ui';
 import { AppText } from '@/components/ui/AppText';
 import { glass } from '@/theme/glass';
 import { GlassSurface } from '@/components/ui/GlassSurface';
 import { useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { ActionSheetIOS, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import * as Haptics from 'expo-haptics';
 import Swipeable, {
@@ -23,13 +24,24 @@ import { TaskSymbol } from './TaskChrome';
 type Actions = {
   busy: boolean;
   edit: (item: Item) => void;
+  duplicate: (item: Item) => void;
   toggle: (item: Item) => Promise<boolean>;
   remove: (item: Item) => void;
   schedule: (item: Item) => void;
   flag: (item: Item) => void;
 };
 
-function TaskRow({ item, busy, edit, toggle, remove, schedule, flag }: Actions & { item: Item }) {
+function TaskRow({
+  item,
+  busy,
+  edit,
+  toggle,
+  remove,
+  schedule,
+  flag,
+  duplicate,
+  menu,
+}: Actions & { item: Item; menu: Actions['edit'] }) {
   const { t } = useTranslation();
   const done = item.status === 'completed';
   const flagged = item.priority === 'high';
@@ -142,10 +154,12 @@ function TaskRow({ item, busy, edit, toggle, remove, schedule, flag }: Actions &
           accessibilityLabel={t('planner.edit') + ' ' + item.title}
           accessibilityActions={[
             { name: 'flag', label: flagLabel },
+            { name: 'duplicate', label: t('screens.todo.duplicate') },
             { name: 'schedule', label: scheduleLabel },
             { name: 'delete', label: deleteLabel },
           ]}
           onAccessibilityAction={({ nativeEvent }) => {
+            if (nativeEvent.actionName === 'duplicate') perform(duplicate);
             if (nativeEvent.actionName === 'flag') perform(flag);
             if (nativeEvent.actionName === 'schedule') perform(schedule);
             if (nativeEvent.actionName === 'delete') perform(remove);
@@ -182,6 +196,14 @@ function TaskRow({ item, busy, edit, toggle, remove, schedule, flag }: Actions &
               )}
             </View>
           </Animated.View>
+        </Pressable>
+        <Pressable
+          style={({ pressed }) => [styles.more, pressed && styles.pressed]}
+          accessibilityRole="button"
+          accessibilityLabel={t('screens.todo.actions', { title: item.title })}
+          disabled={busy}
+          onPress={() => perform(menu)}
+        >
           <TaskSymbol name="ellipsis" fallback={Ellipsis} size={18} color={colors.textSecondary} />
         </Pressable>
       </View>
@@ -191,6 +213,35 @@ function TaskRow({ item, busy, edit, toggle, remove, schedule, flag }: Actions &
 
 export function TaskRows({ rows, ...actions }: Actions & { rows: Item[] }) {
   const { t } = useTranslation();
+  const [selected, setSelected] = useState<Item | null>(null);
+  function options(item: Item) {
+    return [
+      { label: t('planner.edit'), action: actions.edit },
+      { label: t('screens.todo.duplicate'), action: actions.duplicate },
+      { label: t('screens.todo.schedule'), action: actions.schedule },
+      {
+        label: t(item.source === 'occurrence' ? 'screens.todo.deleteSeries' : 'planner.delete'),
+        action: actions.remove,
+      },
+    ];
+  }
+  function menu(item: Item) {
+    if (Platform.OS !== 'ios') {
+      setSelected(item);
+      return;
+    }
+    const entries = options(item);
+    ActionSheetIOS.showActionSheetWithOptions(
+      {
+        title: item.title,
+        options: [...entries.map((entry) => entry.label), t('common.cancel')],
+        cancelButtonIndex: entries.length,
+        destructiveButtonIndex: entries.length - 1,
+        userInterfaceStyle: 'light',
+      },
+      (index) => entries[index]?.action(item),
+    );
+  }
   const [holding, setHolding] = useState<string[]>([]);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   useEffect(() => {
@@ -224,7 +275,7 @@ export function TaskRows({ rows, ...actions }: Actions & { rows: Item[] }) {
           {items.map((item, index) => (
             <View key={item.source + '-' + item.id}>
               {index > 0 && <View style={styles.divider} />}
-              <TaskRow {...actions} item={item} toggle={toggle} />
+              <TaskRow {...actions} menu={menu} item={item} toggle={toggle} />
             </View>
           ))}
         </View>
@@ -233,6 +284,24 @@ export function TaskRows({ rows, ...actions }: Actions & { rows: Item[] }) {
   }
   return (
     <>
+      {selected && (
+        <AppModal visible title={selected.title} onClose={() => setSelected(null)}>
+          <View style={{ gap: 8 }}>
+            {options(selected).map(({ label, action }) => (
+              <AppButton
+                key={label}
+                title={label}
+                disabled={actions.busy}
+                variant={action === actions.remove ? 'danger' : 'secondary'}
+                onPress={() => {
+                  setSelected(null);
+                  action(selected);
+                }}
+              />
+            ))}
+          </View>
+        </AppModal>
+      )}
       {group(pending)}
       {!!completed.length && (
         <AppText variant="taskTitle" accessibilityRole="header" style={styles.heading}>
@@ -260,11 +329,10 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
     flexDirection: 'row',
-    gap: 10,
     paddingVertical: 8,
-    paddingRight: 14,
     alignItems: 'center',
   },
+  more: { width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   copy: { flex: 1, gap: 3 },
   title: { fontSize: 16, lineHeight: 24, color: colors.textPrimary },
   completed: { textDecorationLine: 'line-through' },

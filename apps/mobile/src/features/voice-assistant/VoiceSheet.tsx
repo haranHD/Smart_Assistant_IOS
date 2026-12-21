@@ -28,7 +28,13 @@ import { ScreenColors, spacing, taskColors as c } from '@/theme';
 import { ApiClientError } from '@/services/api/client';
 import { cleanup, upload, useVoicePrefs, output } from './services';
 import { playTamilReview } from './tamilReview';
-import { selectVoice, playbackEvents, phaseAfterPermission, type Phase } from './logic';
+import {
+  selectVoice,
+  playbackEvents,
+  phaseAfterPermission,
+  transcriptionError,
+  type Phase,
+} from './logic';
 
 export function VoiceSheet({
   close,
@@ -155,7 +161,7 @@ export function VoiceSheet({
       await setAudioModeAsync({ allowsRecording: false });
       if (id !== session.generation) return;
       if (!recorder.uri) throw Error();
-      const response = await upload(recorder.uri, 'auto', session.request.signal);
+      const response = await upload(recorder.uri, prefs.input, session.request.signal);
       if (id === session.generation) {
         change(response.text);
         set('ready');
@@ -163,11 +169,8 @@ export function VoiceSheet({
       }
     } catch (e) {
       if (id === session.generation) {
-        const code = e instanceof ApiClientError ? e.code : '';
         notice(
-          ['NO_SPEECH', 'BUSY', 'TOO_LARGE', 'TOO_LONG', 'INVALID_AUDIO', 'TIMEOUT'].includes(code)
-            ? code
-            : 'unavailable',
+          e instanceof ApiClientError ? transcriptionError(e.code, e.statusCode) : 'recordFailed',
         );
         set('error');
       }

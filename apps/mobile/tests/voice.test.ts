@@ -2,11 +2,23 @@ import { initializeI18n, resources } from '../src/localization';
 import { it, expect } from 'vitest';
 import {
   playbackEvents,
+  transcriptionError,
   defaults,
   selectVoice,
   insert,
   phaseAfterPermission,
 } from '../src/features/voice-assistant/logic';
+it('distinguishes offline uploads, worker failures, empty recordings and timeouts', () => {
+  expect(transcriptionError('ERR_NETWORK')).toBe('networkError');
+  expect(transcriptionError('ERR_BAD_REQUEST', 403)).toBe('accessDenied');
+  expect(transcriptionError('RATE_LIMIT_EXCEEDED', 429)).toBe('BUSY');
+  expect(transcriptionError('TOO_LONG', 413)).toBe('TOO_LONG');
+  expect(transcriptionError('SERVICE_UNAVAILABLE', 503)).toBe('unavailable');
+  expect(transcriptionError('MODEL_UNAVAILABLE', 503)).toBe('unavailable');
+  expect(transcriptionError('EMPTY_AUDIO', 400)).toBe('recordFailed');
+  expect(transcriptionError('ECONNABORTED')).toBe('TIMEOUT');
+  expect(transcriptionError('NO_SPEECH', 422)).toBe('NO_SPEECH');
+});
 it('permission and cancellation gate recording', () => {
   expect(phaseAfterPermission(false, false)).toBe('error');
   expect(phaseAfterPermission(true, true)).toBe('cancelled');

@@ -21,6 +21,8 @@
       "flag": "Flag",
       "unflag": "Unflag",
       "deleteSeries": "Delete series",
+      "duplicate": "Duplicate",
+      "actions": "Actions for {{title}}",
       "saveFirst": "Save changes before scheduling.",
       "progressTitle": "Task progress",
       "filter": "Filter tasks"
@@ -98,7 +100,10 @@
     "TOO_LONG": "Recording exceeds 60 seconds.",
     "INVALID_AUDIO": "Unsupported audio format.",
     "TIMEOUT": "Transcription timed out.",
-    "unavailable": "Check your connection and the speech service."
+    "networkError": "Can’t reach the app server. Check your network connection and try again.",
+    "accessDenied": "The server denied access. Check that this device’s Wi-Fi IP address is allowed.",
+    "serviceReady": "Speech service ready",
+    "unavailable": "The speech service is unavailable. Try again once it’s running."
   },
   "common": {
     "ok": "OK",

@@ -11,7 +11,9 @@ import {
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { fetchApiHealth, fetchApiReadiness } from '@/services/api/health.api';
+import { fetchApiHealth, fetchApiReadiness, fetchSpeechReadiness } from '@/services/api/health.api';
+import { ApiClientError } from '@/services/api/client';
+import { transcriptionError } from '../../voice-assistant/logic';
 import { AppText } from '@/components/ui';
 import { Avatar } from '../../profile/Avatar';
 import { usePhoto } from '../../profile/photo';
@@ -86,7 +88,18 @@ function Diagnostics() {
   const result = useQuery({
     queryKey: ['api-health'],
     enabled: false,
-    queryFn: async () => Promise.all([fetchApiHealth(), fetchApiReadiness()]),
+    queryFn: async () =>
+      Promise.all([
+        fetchApiHealth(),
+        fetchApiReadiness(),
+        fetchSpeechReadiness().then(
+          (ready) => (ready ? 'serviceReady' : 'unavailable'),
+          (error: unknown) =>
+            error instanceof ApiClientError
+              ? transcriptionError(error.code, error.statusCode)
+              : 'networkError',
+        ),
+      ]),
   });
   return (
     <Group label={t('account.diagnostics')}>
@@ -108,7 +121,9 @@ function Diagnostics() {
                 result.data?.[1].checks.database.status === 'connected'
                   ? 'screens.settings.dbConnected'
                   : 'screens.settings.dbDisconnected',
-              )}
+              ) +
+              '\n' +
+              t('voice.' + result.data?.[2])}
         </AppText>
       ) : null}
     </Group>

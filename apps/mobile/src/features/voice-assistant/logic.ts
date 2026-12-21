@@ -15,6 +15,31 @@ export type Preferences = {
   en?: string;
 };
 export const defaults: Preferences = { input: 'auto', output: 'en', enabled: true, rate: 1 };
+export function transcriptionError(code: string, status?: number) {
+  if (status === 403 || status === 401) return 'accessDenied';
+  if (status === 429) return 'BUSY';
+  if (status === 413 && code !== 'TOO_LONG') return 'TOO_LARGE';
+  switch (code) {
+    case 'NO_SPEECH':
+    case 'BUSY':
+    case 'TOO_LARGE':
+    case 'TOO_LONG':
+    case 'INVALID_AUDIO':
+    case 'TIMEOUT':
+      return code;
+    case 'EMPTY_AUDIO':
+      return 'recordFailed';
+    case 'ECONNABORTED':
+    case 'ETIMEDOUT':
+      return 'TIMEOUT';
+    case 'SERVICE_UNAVAILABLE':
+    case 'MODEL_UNAVAILABLE':
+      return 'unavailable';
+    default:
+      return status == null ? 'networkError' : 'unavailable';
+  }
+}
+
 export function selectVoice(voices: Voice[], prefs: Preferences, text: string) {
   const lang = /[\u0B80-\u0BFF]/.test(text) ? 'ta' : prefs.output;
   const matches = voices.filter((v) => v.language.toLowerCase().split(/[-_]/)[0] === lang);

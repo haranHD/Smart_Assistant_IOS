@@ -11,6 +11,12 @@ export async function fetchApiHealth(): Promise<HealthCheckPayload> {
   return response.data.data;
 }
 
+export async function fetchSpeechReadiness() {
+  const response =
+    await apiClient.get<ApiSuccessResponse<{ ready: boolean }>>('/api/v1/voice/health');
+  return response.data.data?.ready === true;
+}
+
 export async function fetchApiReadiness(): Promise<ReadinessCheckPayload> {
   const response = await apiClient.get<ApiSuccessResponse<ReadinessCheckPayload>>(
     API_ROUTES.HEALTH_READY,

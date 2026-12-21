@@ -175,3 +175,20 @@ it('reuses the refreshed mounted reminder page and includes off-screen reminders
     client.clear();
   }
 });
+
+it('copies completed tasks and recurring occurrences as independent pending To-Dos', () => {
+  const fields = { title: 'Review', description: 'Line one\nLine two', priority: 'high' };
+  for (const source of ['task', 'occurrence']) {
+    const row = {
+      ...fields,
+      source,
+      id: 'existing',
+      status: 'completed',
+      recurringTaskId: 'series',
+      occurrenceKey: 'today',
+      isRecurring: true,
+    };
+    expect(payload('todo', initial(row))).toEqual(fields);
+    expect(row.status).toBe('completed');
+  }
+});

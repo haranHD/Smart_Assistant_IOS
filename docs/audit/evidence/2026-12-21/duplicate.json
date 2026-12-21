@@ -1,0 +1,26 @@
+[
+  [
+    "en",
+    "/api/v1/tasks",
+    {
+      "title": "Review notes",
+      "description": "Keep this text",
+      "priority": "high"
+    }
+  ],
+  "To-Do\nTask progress\n1 of 2 completed\n50%\nAdd\nSaved\nSchedule\nDelete\nReview notes\nKeep this text\nHigh\nCompleted (1)\nSchedule\nDelete\nReview notes\nKeep this text\nHigh\nCompleted\nTo-Do\nTo-Do\nRepetitive\nDetails\nReminder",
+  [
+    "ta",
+    "/api/v1/tasks",
+    {
+      "title": "Review notes",
+      "description": "Keep this text",
+      "priority": "high"
+    }
+  ],
+  "செய்ய வேண்டியவை\nபணி முன்னேற்றம்\n2 பணிகளில் 1 முடிந்தன\n50%\nசேர்\nசேமிக்கப்பட்டது\nநேரம் அமை\nநீக்கு\nReview notes\nKeep this text\nஅதிகம்\nமுடிந்தது (1)\nநேரம் அமை\nதொடரை நீக்கு\nReview notes\nKeep this text\nஅதிகம்\nமுடிந்தது\nசெய்ய வேண்டியவை\nசெய்ய\nமீண்டும்\nகுறிப்பு\nநினைவு",
+  {
+    "net": [],
+    "errors": []
+  }
+]
