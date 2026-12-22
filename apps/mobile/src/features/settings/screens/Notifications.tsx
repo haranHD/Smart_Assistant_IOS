@@ -1,3 +1,4 @@
+import { usePagePopup } from '@/components/ui/SavePopup';
 import { AppState, Platform, Switch, Linking } from 'react-native';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -10,6 +11,7 @@ import { reconcile, setReminderPreference } from '../../planner/notifications';
 export function Notifications() {
   const { t } = useTranslation();
   const a = (k: string) => t('account.' + k);
+  const show = usePagePopup();
   const prefs = usePreferences(),
     save = useUpdatePreferences();
   const [message, report] = useState('');
@@ -29,11 +31,13 @@ export function Notifications() {
     return () => sub.remove();
   }, [refetch]);
   async function sync(enabled: boolean) {
+    report('');
     setBusy(true);
     try {
       const off = await setReminderPreference(enabled);
       if (!enabled) {
-        report(off);
+        if (off === 'alertsOff') show('planner.alertsOff');
+        else report(off);
         return;
       }
       if (Platform.OS !== 'ios') {
@@ -44,7 +48,9 @@ export function Notifications() {
       let access = await n.getPermissionsAsync();
       if (!access.granted && access.canAskAgain) access = await n.requestPermissionsAsync();
       const status = await reconcile(await list('reminders'));
-      report(access.granted ? status : 'denied');
+      if (access.granted && (status === 'scheduled' || status === 'idle'))
+        show('planner.' + status);
+      else report(access.granted ? status : 'denied');
     } catch {
       report('scheduleFailed');
     } finally {

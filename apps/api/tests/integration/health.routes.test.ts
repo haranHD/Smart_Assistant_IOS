@@ -66,7 +66,7 @@ describe('Health API integration', () => {
       pingDatabase: async () => ({ connected: true }),
     });
 
-    const response = await request(app).get('/api/v1/unknown-route');
+    const response = await request(app).get('/unknown-route');
 
     expect(response.status).toBe(404);
     expect(response.body.success).toBe(false);
@@ -78,7 +78,7 @@ it('isolates bounded probe traffic from the planner budget', async () => {
   const agent = request(
     buildTestApp({ pingDatabase: async () => ({ connected: true, latencyMs: 1 }) }, 2),
   );
-  for (let i = 0; i < 2; i++) await agent.get('/api/v1/tasks/not-a-uuid').expect(400);
+  for (let i = 0; i < 2; i++) await agent.get('/api/v1/tasks/not-a-uuid').expect(401);
   await agent.get('/api/v1/tasks/not-a-uuid').expect(429);
   await agent.get(API_ROUTES.HEALTH_READY).expect(200);
   await agent.get(API_ROUTES.HEALTH).expect(200);

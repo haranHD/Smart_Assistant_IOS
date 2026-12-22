@@ -1,3 +1,4 @@
+import { owner } from '@/services/api/session';
 import { File, Paths } from 'expo-file-system';
 import { getItemAsync, setItemAsync, deleteItemAsync } from 'expo-secure-store';
 import * as Picker from 'expo-image-picker';
@@ -8,6 +9,7 @@ const key = 'planner-avatar';
 export const usePhoto = () =>
   useQuery({ queryKey: [key], queryFn: readPhoto, staleTime: Infinity });
 async function readPhoto() {
+  const key = 'planner-avatar-' + owner();
   if (Platform.OS === 'web') return localStorage.getItem(key);
   const name = await getItemAsync(key);
   if (!name) return null;
@@ -43,6 +45,7 @@ export async function pickPhoto() {
   return asset.uri;
 }
 export async function storePhoto(uri: string | null) {
+  const key = 'planner-avatar-' + owner();
   if (Platform.OS === 'web') {
     if (uri) localStorage.setItem(key, uri);
     else localStorage.removeItem(key);

@@ -1,3 +1,7 @@
+import { reminderStore } from './reminderStore';
+import { preview } from '@/config/preview';
+import { createPreview } from './preview';
+import { current, renew, browserOptions, forget } from './session';
 import axios, { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@smart-note/shared-types';
 import { getMobileConfig } from '@/config/env';
@@ -18,6 +22,7 @@ const config = getMobileConfig();
 
 export const apiClient = axios.create({
   baseURL: config.apiBaseUrl,
+  ...(preview ? { adapter: createPreview(reminderStore) } : {}),
   timeout: 10_000,
   headers: {
     'Content-Type': 'application/json',
@@ -25,6 +30,37 @@ export const apiClient = axios.create({
   },
 });
 
+apiClient.interceptors.request.use((request) => {
+  if (preview) return request;
+  const session = current();
+  if (session && (request.baseURL !== config.apiBaseUrl || !request.url?.startsWith('/api/v1/')))
+    throw Error('Unexpected API destination');
+  if (session) request.headers.set('X-SNA-Session', session.sessionId);
+  if (session) request.headers.Authorization = 'Bearer ' + session.accessToken;
+  return request;
+});
+apiClient.interceptors.response.use(undefined, async (error: unknown) => {
+  if (axios.isAxiosError(error) && error.response?.status === 401 && error.config) {
+    const request = error.config as typeof error.config & { retried?: boolean };
+    const s = current();
+    if (s && request.headers.get('X-SNA-Session') === s.sessionId && !request.retried) {
+      request.retried = true;
+      if (request.headers.Authorization === 'Bearer ' + s.accessToken) await renew(s);
+      if (current()?.sessionId === s.sessionId) return apiClient.request(request);
+    }
+  }
+  throw error;
+});
+export async function logout(all = false) {
+  const session = current();
+  if (!session) return;
+  await apiClient.post(
+    '/api/v1/auth/' + (all ? 'logout-all' : 'logout'),
+    {},
+    session.refreshToken ? {} : browserOptions,
+  );
+  if (current()?.sessionId === session.sessionId) await forget();
+}
 apiClient.interceptors.response.use(
   (response) => response,
   (error: unknown) => {

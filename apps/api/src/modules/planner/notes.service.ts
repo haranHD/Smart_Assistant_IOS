@@ -24,7 +24,7 @@ resource(
       });
     },
     get: (id) => db.note.findUniqueOrThrow({ where: key(id) }),
-    create: (data) => db.note.create({ data }),
+    create: (data) => db.note.create({ data: { ...data, ...scope } }),
     update: (id, data) => db.note.update({ where: key(id), data }),
     remove: (id) => db.note.delete({ where: key(id) }),
     toggle: (id, data) => db.note.update({ where: key(id), data }),

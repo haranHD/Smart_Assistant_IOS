@@ -21,6 +21,7 @@ it('validates multipart and forwards only the speech contract', async () => {
   await client.post('/transcribe').field('language', 'ta').expect(400);
   expect(mock).not.toHaveBeenCalled();
   expect((await upload('ta').expect(200)).body.data.text).toBe('தமிழ்');
+  await upload('hi').expect(400);
   mock.mockRejectedValueOnce(Error());
   await upload('auto').expect(503);
   mock.mockResolvedValueOnce({ ready: true, loadMs: 100 });

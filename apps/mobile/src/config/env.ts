@@ -13,9 +13,12 @@ export function normalizeApiBaseUrl(rawUrl?: string): string {
 }
 
 export function getMobileConfig(): MobileAppConfig {
+  const localPort = process.env.EXPO_PUBLIC_LOCAL_API_PORT;
   const apiBaseUrl = normalizeApiBaseUrl(
     typeof window !== 'undefined' && window.location?.hostname === 'localhost'
-      ? DEFAULT_API_BASE_URL
+      ? localPort && /^\d{1,5}$/.test(localPort)
+        ? 'http://localhost:' + localPort
+        : DEFAULT_API_BASE_URL
       : process.env.EXPO_PUBLIC_API_BASE_URL,
   );
   const appEnv = process.env.EXPO_PUBLIC_APP_ENV?.trim() || 'development';

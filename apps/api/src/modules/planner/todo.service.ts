@@ -71,7 +71,10 @@ export async function todoPage(tx: Prisma.TransactionClient, q: Query) {
     where: { ...scope, id: { in: page.filter((k) => !k.recurring).map((k) => k.id) } },
   });
   const occurrences = await tx.recurringTaskOccurrence.findMany({
-    where: { id: { in: page.filter((k) => k.recurring).map((k) => k.id) } },
+    where: {
+      recurringTask: { ...scope },
+      id: { in: page.filter((k) => k.recurring).map((k) => k.id) },
+    },
     include: { recurringTask: true },
   });
   const byTask = new Map(

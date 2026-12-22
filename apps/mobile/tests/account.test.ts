@@ -1,3 +1,4 @@
+vi.mock('@/services/api/session', () => ({ owner: () => 'synthetic-photo-owner' }));
 import { it, vi, expect } from 'vitest';
 import { initials, photoType } from '../src/features/profile/imageUtils';
 import { sortTasks } from '../src/features/settings/taskDefaults';

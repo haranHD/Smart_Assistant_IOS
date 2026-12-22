@@ -1,3 +1,4 @@
+import { usePagePopup } from '@/components/ui/SavePopup';
 import { useState, useRef } from 'react';
 import { View, Alert, Platform, Linking } from 'react-native';
 import { useRouter, usePreventRemove } from 'expo-router';
@@ -54,6 +55,7 @@ function Editor({ data, photo }: { data: PersonalProfile; photo: string | null }
   const save = useUpdateProfile();
   const [uri, setUri] = useState(photo);
   const [busy, setBusy] = useState(false);
+  const show = usePagePopup();
   const [message, setMessage] = useState('');
   const lock = useRef(false);
   const {
@@ -127,7 +129,7 @@ function Editor({ data, photo }: { data: PersonalProfile; photo: string | null }
           return;
         }
       }
-      setMessage('saved');
+      show('account.saved');
     } catch {
       setMessage('failed');
     } finally {
@@ -208,7 +210,7 @@ function Editor({ data, photo }: { data: PersonalProfile; photo: string | null }
         ))}
       </Group>
       {message ? (
-        <AppText tone={message === 'saved' ? 'success' : 'error'} accessibilityLiveRegion="polite">
+        <AppText tone="error" accessibilityLiveRegion="polite">
           {a(message)}
         </AppText>
       ) : null}

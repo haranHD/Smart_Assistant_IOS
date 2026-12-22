@@ -9,6 +9,12 @@
     "pnpm": ">=10.0.0"
   },
   "scripts": {
+    "voice:preview": "powershell.exe -NoProfile -File scripts/voice-preview.ps1 start",
+    "voice:code": "powershell.exe -NoProfile -File scripts/voice-preview.ps1 code",
+    "web:test-api": "powershell.exe -NoProfile -File scripts/web-test.ps1 start",
+    "ipad:test-api": "powershell.exe -NoProfile -File scripts/web-test.ps1 ipad",
+    "web:alpha": "powershell.exe -NoProfile -File scripts/web-test.ps1 alpha",
+    "web:beta": "powershell.exe -NoProfile -File scripts/web-test.ps1 beta",
     "dev:api": "pnpm --filter @smart-note/api dev",
     "dev:mobile": "pnpm --filter mobile start",
     "build:packages": "pnpm --filter \"./packages/*\" build",

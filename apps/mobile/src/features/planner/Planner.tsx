@@ -1,3 +1,4 @@
+import { useSavePopup } from '@/components/ui/SavePopup';
 import Animated, {
   useAnimatedScrollHandler,
   useReducedMotion,
@@ -8,6 +9,7 @@ import { QuickAdd, TaskNavigation } from '../tasks/TaskChrome';
 import { TaskRows } from '../tasks/TaskRows';
 import { ApiClientError } from '@/services/api/client';
 import { VoiceSheet } from '../voice-assistant/VoiceSheet';
+import { voiceTask } from '../voice-assistant/task';
 import { VoiceActionButton, voiceActionClearance } from '@/components/ui/VoiceActionButton';
 import { insert } from '../voice-assistant/logic';
 import { ScreenColors, lightColors, navigationColors, priorityTone, spacing } from '@/theme';
@@ -167,7 +169,7 @@ export function Planner({ kind }: { kind: Kind }) {
 
   const [confirm, setConfirm] = useState('');
   const [message, setMessage] = useState('');
-
+  const { show, popup } = useSavePopup();
   const {
     control,
     reset,
@@ -295,6 +297,7 @@ export function Planner({ kind }: { kind: Kind }) {
     setMessage('');
     try {
       await save.mutateAsync({ method, path: url, data });
+      if (method === 'post' && todo && voice) setVoice(false);
       if (isTask && method === 'post') {
         setFilter('all');
         setSearch('');
@@ -302,7 +305,8 @@ export function Planner({ kind }: { kind: Kind }) {
         page.setPage(0);
       }
       close();
-      setMessage(method === 'delete' ? 'deleted' : 'saved');
+      if (method === 'delete') show('planner.deleted');
+      else if (!isTask || method === 'post' || editing) show();
       lock.current = false;
       if (kind !== 'details' && alerts)
         setNotice(
@@ -409,6 +413,21 @@ export function Planner({ kind }: { kind: Kind }) {
   }
   const assistant = voice ? (
     <VoiceSheet
+      task={isTask}
+      saveTask={
+        todo &&
+        (editing === undefined ||
+          (editing === null && !getValues('title').trim() && !getValues('description').trim()))
+          ? (title, description) =>
+              createTodo({
+                ...initial(),
+                title,
+                description,
+                priority:
+                  editing === null ? getValues('priority') : (prefs?.defaultPriority ?? 'normal'),
+              })
+          : undefined
+      }
       close={() => setVoice(false)}
       apply={(field, text) => {
         if (lock.current) return;
@@ -416,15 +435,15 @@ export function Planner({ kind }: { kind: Kind }) {
           open(null);
           setValue(field, text.trim(), { shouldDirty: true });
         } else setValue(field, insert(getValues(field), text), { shouldDirty: true });
+        if (isTask && !getValues('title').trim()) {
+          setValue('title', voiceTask(getValues('description')).title, { shouldDirty: true });
+        }
       }}
     />
   ) : null;
   const feedback =
     message && message !== 'descriptionLimit' ? (
-      <AppText
-        accessibilityLiveRegion="polite"
-        tone={['saved', 'deleted'].includes(message) ? 'success' : 'error'}
-      >
+      <AppText accessibilityLiveRegion="polite" tone="error">
         {message === 'saveFirst' ? t('screens.todo.saveFirst') : tr(message)}
       </AppText>
     ) : null;
@@ -504,16 +523,16 @@ export function Planner({ kind }: { kind: Kind }) {
             </>
           )}
           {feedback}
-          {notice && (kind === 'reminder' || notice === 'scheduleFailed' || notice === 'denied') ? (
+          {notice &&
+          notice !== 'scheduled' &&
+          (kind === 'reminder' || notice === 'scheduleFailed' || notice === 'denied') ? (
             <AppText
               tone={
                 notice === 'scheduleFailed'
                   ? 'error'
                   : notice === 'denied' || notice === 'unsupported'
                     ? 'warning'
-                    : notice === 'scheduled'
-                      ? 'success'
-                      : 'secondary'
+                    : 'secondary'
               }
             >
               {tr(notice)}
@@ -526,7 +545,10 @@ export function Planner({ kind }: { kind: Kind }) {
               onPress={() =>
                 void list('reminders')
                   .then((rows) => reconcile(rows, true))
-                  .then(setNotice)
+                  .then((status) => {
+                    setNotice(status);
+                    if (status === 'scheduled') show('planner.scheduled');
+                  })
                   .catch(() => setNotice('scheduleFailed'))
               }
             />
@@ -636,6 +658,7 @@ export function Planner({ kind }: { kind: Kind }) {
           accessibilityLabel={t('voice.buttonLabel')}
           onPress={() => setVoice(true)}
         />
+        {editing === undefined && popup}
         {editing === undefined && assistant}
         <Modal
           visible={editing !== undefined}

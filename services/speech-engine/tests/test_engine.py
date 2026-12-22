@@ -20,6 +20,11 @@ def post(monkeypatch):
     class Fake:
         def transcribe(self, samples, **options):
             assert options["task"] == "transcribe"
+            if options["language"] == "ta":
+                assert "task" in options["hotwords"]
+                assert options["condition_on_previous_text"] is False
+            else:
+                assert "hotwords" not in options
             return [SimpleNamespace(text="தமிழ்")], SimpleNamespace(language="ta", language_probability=.8)
     monkeypatch.setattr(main, "model", Fake())
     client = TestClient(main.app)
@@ -33,6 +38,8 @@ def test_validation(post):
     assert post(wav()).status_code == 422
     assert post(wav(200)).json()["text"] == "தமிழ்"
     assert post(wav(200), "auto").json()["languageProbability"] == .8
+    assert post(wav(200), "en").status_code == 200
+    assert post(wav(200), "hi").status_code == 400
 
 
 def test_limits(post, monkeypatch):
@@ -40,6 +47,20 @@ def test_limits(post, monkeypatch):
     assert post(wav()).status_code == 413
     monkeypatch.setattr(main, "LIMIT", 20)
     assert post(wav()).status_code == 413
+
+
+def test_preview_speech_is_opt_in_and_bounded(monkeypatch):
+    from app import tamil_speech
+    monkeypatch.delenv("ENABLE_PREVIEW_TTS", raising=False)
+    client = TestClient(main.app)
+    path = "/preview-speech/valluvar"
+    assert client.post(path, content="வணக்கம்").status_code == 404
+    monkeypatch.setenv("ENABLE_PREVIEW_TTS", "1")
+    monkeypatch.setattr(tamil_speech, "synthesize", lambda name, text: name + text)
+    assert client.post(path, content="வணக்கம்").json() == {"wav": "valluvarவணக்கம்"}
+    assert client.post(path, content="a"*301).status_code == 400
+    assert client.post(path, content="[[test]]").status_code == 400
+    assert client.post("/preview-speech/unknown", content="a").status_code == 404
 
 
 def test_timeout(post, monkeypatch):

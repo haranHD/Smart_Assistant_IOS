@@ -1,5 +1,39 @@
+import { expoGo, preview } from '@/config/preview';
 import { Platform } from 'react-native';
 import type { Item } from './model';
+const prefix = preview ? 'sna-preview-' : 'planner-';
+const sound = expoGo ? 'default' : 'reminder_ring.wav';
+const ios =
+  Platform.OS === 'ios'
+    ? import('expo-notifications')
+        .then((n) => {
+          n.setNotificationHandler({
+            handleNotification: async (notification) => {
+              let systemSound = true;
+              if (expoGo && enabled && notification.request.identifier.startsWith(prefix)) {
+                try {
+                  const permission = await n.getPermissionsAsync();
+                  if (permission.granted && permission.ios?.allowsSound) {
+                    const { ringOnce } = await import('./reminderRing');
+                    ringOnce();
+                    systemSound = false;
+                  }
+                } catch {
+                  // Keep system sound if the foreground player is unavailable.
+                }
+              }
+              return {
+                shouldShowBanner: true,
+                shouldShowList: true,
+                shouldPlaySound: systemSound,
+                shouldSetBadge: false,
+              };
+            },
+          });
+          return n;
+        })
+        .catch(() => null)
+    : null;
 let enabled = true;
 export function setReminderPreference(value: boolean) {
   enabled = value;
@@ -10,8 +44,9 @@ let queue = Promise.resolve('');
 export function reconcile(rows: Item[], ask = false) {
   queue = queue
     .then(async () => {
-      if (Platform.OS !== 'ios') return 'unsupported';
-      const n = await import('expo-notifications');
+      if (!ios) return 'unsupported';
+      const n = await ios;
+      if (!n) return 'scheduleFailed';
       const pending = await n.getAllScheduledNotificationsAsync();
       const active = (enabled ? rows : []).filter(
         (r) =>
@@ -20,11 +55,16 @@ export function reconcile(rows: Item[], ask = false) {
           !r.recurringTask?.isPaused &&
           (r.isRecurring || Date.parse(r.remindAt!) > Date.now()),
       );
-      const wanted = new Map(active.map((r) => ['planner-' + r.id, r]));
+      const wanted = new Map(active.map((r) => [prefix + r.id, r]));
       for (const item of pending) {
-        if (!item.identifier.startsWith('planner-')) continue;
+        if (!item.identifier.startsWith(prefix)) continue;
         const row = wanted.get(item.identifier);
-        if (row && item.content.data?.version === row.updatedAt) wanted.delete(item.identifier);
+        if (
+          row &&
+          item.content.data?.version === row.updatedAt &&
+          item.content.data?.ring === sound
+        )
+          wanted.delete(item.identifier);
         else await n.cancelScheduledNotificationAsync(item.identifier);
       }
       if (!enabled) return 'alertsOff';
@@ -45,8 +85,9 @@ export function reconcile(rows: Item[], ask = false) {
           identifier,
           content: {
             title: row.title,
+            sound,
             body: row.description ?? '',
-            data: { version: row.updatedAt },
+            data: { version: row.updatedAt, ring: sound },
           },
           trigger: row.isRecurring
             ? {

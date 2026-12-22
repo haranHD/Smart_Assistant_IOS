@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { createServer as createHttpsServer } from 'node:https';
+import { createServer as createHttpServer } from 'node:http';
 import { ensureLocalPostgres } from './database/local-postgres';
 import { createApp } from './app';
 import { createLogger } from './common/logger/logger';
@@ -25,7 +28,18 @@ async function bootstrap(): Promise<void> {
     rateLimitMaxRequests: env.RATE_LIMIT_MAX_REQUESTS,
   });
 
-  const server = app.listen(env.API_PORT, env.API_HOST, () => {
+  const cert = process.env.DEV_TLS_CERT;
+  const key = process.env.DEV_TLS_KEY;
+  if ((cert || key) && (!cert || !key || env.NODE_ENV !== 'development'))
+    throw Error('Development TLS requires both certificate and key in development mode.');
+  const server =
+    cert && key
+      ? createHttpsServer(
+          { cert: readFileSync(cert), key: readFileSync(key), minVersion: 'TLSv1.2' },
+          app,
+        )
+      : createHttpServer(app);
+  server.listen(env.API_PORT, env.API_HOST, () => {
     logger.info(
       {
         host: env.API_HOST,

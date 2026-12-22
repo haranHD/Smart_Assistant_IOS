@@ -1,49 +1,53 @@
-import type * as Repository from '../../src/modules/planner/repository';
-import { it, vi, expect } from 'vitest';
+import { bearer, ownerId } from './fixture';
+import { it, expect } from 'vitest';
 import pino from 'pino';
 import request from 'supertest';
 import { createApp } from '../../src/app';
-import { db, scope } from '../../src/modules/planner/repository';
+import { db } from '../../src/modules/planner/repository';
 import { API_ROUTES } from '@smart-note/contracts';
-vi.mock('../../src/modules/planner/repository', async (importOriginal) => {
-  const real = await importOriginal<typeof Repository>();
-  return { ...real, scope: { ownerId: 'account-test-' + crypto.randomUUID() } };
-});
+const scope = { ownerId };
+let token = '';
 const client = (environment = 'test') =>
-  request(
-    createApp({
-      environment,
-      logger: pino({ level: 'silent' }),
-      healthRepository: { pingDatabase: async () => ({ connected: true, latencyMs: 1 }) },
-      corsOrigins: [],
-      rateLimitMaxRequests: 100,
-      rateLimitWindowMs: 60000,
-    }),
-  );
+  request
+    .agent(
+      createApp({
+        environment,
+        logger: pino({ level: 'silent' }),
+        healthRepository: { pingDatabase: async () => ({ connected: true, latencyMs: 1 }) },
+        corsOrigins: [],
+        rateLimitMaxRequests: 100,
+        rateLimitWindowMs: 60000,
+      }),
+    )
+    .set('Authorization', token);
 const { PROFILE, PREFERENCES } = API_ROUTES;
-it('rejects owner reassignment, blank names, invalid email, language and empty writes', async () => {
-  for (const body of [
-    { ownerId: 'other' },
-    { displayName: ' ' },
-    { displayName: 'a'.repeat(101) },
-    { email: 'invalid' },
-    { language: 'fr' },
-    {},
-  ])
-    await client().patch(PROFILE).send(body).expect(400);
-  for (const body of [
-    { ownerId: 'other' },
-    { notificationsEnabled: 'no' },
-    { defaultPriority: 'bad' },
-    {},
-  ])
-    await client().patch(PREFERENCES).send(body).expect(400);
-  await client('production').get(PROFILE).expect(404);
-});
+it.runIf(process.env.PLANNER_TEST === '1')(
+  'rejects owner reassignment, blank names, invalid email, language and empty writes',
+  async () => {
+    token = await bearer();
+    for (const body of [
+      { ownerId: 'other' },
+      { displayName: ' ' },
+      { displayName: 'a'.repeat(101) },
+      { email: 'invalid' },
+      { language: 'fr' },
+      {},
+    ])
+      await client().patch(PROFILE).send(body).expect(400);
+    for (const body of [
+      { ownerId: 'other' },
+      { notificationsEnabled: 'no' },
+      { defaultPriority: 'bad' },
+      {},
+    ])
+      await client().patch(PREFERENCES).send(body).expect(400);
+    await client('production').get(PROFILE).expect(404);
+  },
+);
 it.runIf(process.env.PLANNER_TEST === '1')(
   'persists a Unicode profile and shared preferences across new app instances',
   async () => {
-    expect(scope.ownerId).toMatch(/^account-test-/);
+    token = await bearer();
     try {
       const first = client();
       expect((await first.get(PROFILE).expect(200)).body.data.displayName).toBeNull();

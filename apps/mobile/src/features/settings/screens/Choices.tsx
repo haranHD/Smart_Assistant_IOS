@@ -1,9 +1,11 @@
+import { usePagePopup } from '@/components/ui/SavePopup';
 import { useTranslation } from 'react-i18next';
 import { usePreferences, useUpdatePreferences } from '../account';
 import { Page, Group, Row, Loading, Result } from '../components';
 import type { PlannerPreferences } from '@smart-note/contracts';
 export function Choices({ language = false }: { language?: boolean }) {
   const { t } = useTranslation();
+  const show = usePagePopup();
   const prefs = usePreferences(),
     save = useUpdatePreferences();
   function group<K extends keyof PlannerPreferences>(key: K, options: PlannerPreferences[K][]) {
@@ -24,7 +26,7 @@ export function Choices({ language = false }: { language?: boolean }) {
             label={t((key === 'language' || key === 'taskSort' ? 'account.' : 'planner.') + v)}
             selected={prefs.data?.[key] === v}
             disabled={save.isPending}
-            onPress={() => save.mutate({ [key]: v })}
+            onPress={() => save.mutate({ [key]: v }, { onSuccess: () => show() })}
           />
         ))}
       </Group>

@@ -7,12 +7,25 @@ const player = vi.hoisted(() => ({
   play: vi.fn(),
   remove: vi.fn(),
 }));
-vi.mock('expo-audio', () => ({ createAudioPlayer: () => player }));
+vi.mock('expo-audio', () => ({ createAudioPlayer: vi.fn(() => player) }));
+import { createAudioPlayer } from 'expo-audio';
 vi.mock('../assets/audio/ta-review.wav', () => ({ default: 1 }));
+vi.mock('../assets/audio/ta-valluvar.wav', () => ({ default: 2 }));
+vi.mock('../assets/audio/ta-hema.wav', () => ({ default: 3 }));
 
 afterEach(() => {
   vi.clearAllMocks();
   vi.useRealTimers();
+});
+
+it.each([
+  ['valluvar', 2],
+  ['hema', 3],
+] as const)('uses the chosen Tamil confirmation %s', async (voice, asset) => {
+  const playback = playTamilReview(0.9, new AbortController().signal, voice);
+  expect(createAudioPlayer).toHaveBeenCalledWith(asset);
+  player.addListener.mock.calls[0][1]({ didJustFinish: true });
+  expect(await playback).toBe(true);
 });
 
 it('plays the Tamil review clip at the selected rate and releases it on completion', async () => {

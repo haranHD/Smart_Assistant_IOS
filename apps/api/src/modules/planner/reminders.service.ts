@@ -1,6 +1,6 @@
 import { lockRule } from './lifecycle';
 import { z } from 'zod';
-import { db, key, page, search } from './repository';
+import { db, key, scope, page, search } from './repository';
 import { resource } from './controller';
 import { fields, id } from './schema';
 import { timezone } from './repeat.service';
@@ -49,7 +49,7 @@ function persist(input: Partial<z.infer<typeof reminder>>, recordId?: string) {
     const values = { ...data, targetType, cronOrRule: data.isRecurring ? 'DAILY' : null };
     return recordId
       ? tx.reminder.update({ where: key(recordId), data: values })
-      : tx.reminder.create({ data: values });
+      : tx.reminder.create({ data: { ...values, ...scope } });
   });
 }
 resource('/reminders', reminder, z.strictObject({ isEnabled: z.boolean() }), {

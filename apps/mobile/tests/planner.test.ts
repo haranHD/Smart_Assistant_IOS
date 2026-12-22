@@ -13,6 +13,7 @@ import {
 import { reconcile, setReminderPreference } from '../src/features/planner/notifications';
 import { resources } from '../src/localization';
 const mocks = vi.hoisted(() => ({
+  foreground: undefined as undefined | (() => Promise<unknown>),
   schedule: vi.fn(),
   cancel: vi.fn(),
   get: vi.fn(),
@@ -20,6 +21,9 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
 vi.mock('expo-notifications', () => ({
+  setNotificationHandler: (handler: { handleNotification: () => Promise<unknown> }) => {
+    mocks.foreground = handler.handleNotification;
+  },
   getAllScheduledNotificationsAsync: mocks.get,
   getPermissionsAsync: mocks.permissions,
   scheduleNotificationAsync: mocks.schedule,
@@ -58,7 +62,15 @@ it('handles denied access, schedule, duplicate prevention and cancellation', asy
   expect(await reconcile([row], true)).toBe('denied');
   expect(mocks.schedule).not.toHaveBeenCalled();
   expect(await reconcile([row])).toBe('scheduled');
-  mocks.get.mockResolvedValue([{ identifier: 'planner-1', content: { data: { version: 'v1' } } }]);
+  expect(await mocks.foreground!()).toMatchObject({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+  });
+  expect(mocks.schedule.mock.calls[0]![0].content.sound).toBe('reminder_ring.wav');
+  mocks.get.mockResolvedValue([
+    { identifier: 'planner-1', content: { data: { version: 'v1', ring: 'reminder_ring.wav' } } },
+  ]);
   await reconcile([row]);
   expect(mocks.schedule).toHaveBeenCalledTimes(1);
   await reconcile([{ ...row, updatedAt: 'v2', isRecurring: true }]);

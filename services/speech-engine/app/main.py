@@ -90,8 +90,12 @@ def infer(data, language):
     if not np.isfinite(samples).all() or np.max(np.abs(samples)) < 0.001:
         raise HTTPException(422, "NO_SPEECH")
     auto = language == "auto"
+    hints = {}
+    if language == "ta":
+        hints = dict(hotwords="check பண்ணி, add பண்ணு, task, call, meeting",
+                     condition_on_previous_text=False, temperature=0.0)
     segments, info = model.transcribe(samples, language=None if auto else language,
-                                      task="transcribe", vad_filter=True, beam_size=3)
+                                      task="transcribe", vad_filter=True, beam_size=3, **hints)
     text = "".join(s.text for s in segments).strip()
     if not text:
         raise HTTPException(422, "NO_SPEECH")
@@ -144,6 +148,32 @@ async def transcribe(request: Request) -> Transcript:
     finally:
         if job is None:
             busy = False
+
+
+@app.post("/preview-speech/{voice}")
+async def speak_preview(voice: str, request: Request):
+    global busy
+    if os.getenv("ENABLE_PREVIEW_TTS") != "1" or voice not in ("valluvar", "hema", "ljspeech"):
+        raise HTTPException(404)
+    if busy:
+        raise HTTPException(429)
+    length = request.headers.get("content-length", "")
+    if not length.isdigit() or int(length) > 1200:
+        raise HTTPException(413)
+    text = (await request.body()).decode("utf-8", errors="replace").strip()
+    if not text or len(text) > 300 or "[[" in text or "\x00" in text:
+        raise HTTPException(400)
+    if busy:
+        raise HTTPException(429)
+    from .tamil_speech import synthesize
+    busy = True
+    job = asyncio.create_task(asyncio.to_thread(synthesize, voice, text))
+    job.add_done_callback(release)
+    try:
+        async with asyncio.timeout(20):
+            return {"wav": await asyncio.shield(job)}
+    except Exception:
+        raise HTTPException(503, "PLAYBACK_UNAVAILABLE")
 
 
 if __name__ == "__main__":

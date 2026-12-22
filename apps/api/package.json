@@ -4,6 +4,9 @@
   "private": true,
   "main": "./dist/server.js",
   "scripts": {
+    "web:test-api": "pnpm -w run web:test-api",
+    "web:alpha": "pnpm -w run web:alpha",
+    "web:beta": "pnpm -w run web:beta",
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server.js",
@@ -24,6 +27,7 @@
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.6",
     "helmet": "^9.0.0",
+    "jose": "^6.3.1",
     "multer": "2.1.1",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",

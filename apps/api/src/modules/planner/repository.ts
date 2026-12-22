@@ -1,9 +1,16 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { getPrismaClient } from '../../database/prisma';
 import type { Query } from './schema';
 export const db = getPrismaClient();
-export const ownerId = 'development';
-export const scope = { ownerId };
-export const key = (id: string) => ({ id, ownerId });
+export const authenticatedUser = new AsyncLocalStorage<string>();
+export const scope = {
+  get ownerId() {
+    const id = authenticatedUser.getStore();
+    if (!id) throw new Error('Missing authenticated owner');
+    return id;
+  },
+};
+export const key = (id: string) => ({ id, ...scope });
 export function literalSearch(value?: string) {
   return value?.replace(/[\\%_]/g, (char) => '\\' + char);
 }

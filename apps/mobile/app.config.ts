@@ -14,6 +14,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     userInterfaceStyle: 'light',
     ios: {
       supportsTablet: true,
+      usesAppleSignIn: true,
       // Temporary bundle identifier pending client Apple Developer account approval
       bundleIdentifier: 'com.smartnoteassistant.app',
       infoPlist: {
@@ -28,7 +29,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     plugins: [
       'expo-router',
       'expo-font',
-      'expo-notifications',
+      ['expo-notifications', { sounds: ['./assets/audio/reminder_ring.wav'] }],
       // iOS plist mods run in reverse order. Audio owns the final microphone purpose string.
       [
         'expo-audio',
@@ -49,6 +50,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       'expo-localization',
       'expo-sqlite',
       'expo-secure-store',
+      'expo-apple-authentication',
       [
         'expo-splash-screen',
         {

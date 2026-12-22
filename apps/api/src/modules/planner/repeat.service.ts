@@ -64,7 +64,7 @@ resource(path, repeat, z.strictObject({ isPaused: z.boolean() }), {
         !data.scheduledTime &&
         (data.interval ?? 1) === 1;
       const rule = await tx.recurringTask.create({
-        data: { ...data, timezone: zone, frequency, startDate, continuous },
+        data: { ...data, ...scope, timezone: zone, frequency, startDate, continuous },
       });
       const slot = currentSlot(rule, undefined, now);
       if (slot) await tx.recurringTaskOccurrence.create({ data: slot });

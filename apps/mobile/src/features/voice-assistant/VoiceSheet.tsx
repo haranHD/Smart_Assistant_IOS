@@ -1,3 +1,5 @@
+import { preview } from '@/config/preview';
+import { neuralReplay, pair, paired, unpair } from './previewSpeech';
 import { glass } from '@/theme/glass';
 import { useGlass, Reflection } from '@/components/ui/GlassSurface';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -29,17 +31,25 @@ import { ApiClientError } from '@/services/api/client';
 import { cleanup, upload, useVoicePrefs, output } from './services';
 import { playTamilReview } from './tamilReview';
 import {
-  selectVoice,
+  playbackParts,
   playbackEvents,
   phaseAfterPermission,
   transcriptionError,
   type Phase,
 } from './logic';
 
+import { saveCommand, taskIntent, voiceTask } from './task';
+import { tanglish } from './tanglish';
+import { preparedRecording } from './recording';
+
 export function VoiceSheet({
+  task,
+  saveTask,
   close,
   apply,
 }: {
+  task?: boolean;
+  saveTask?: (title: string, description: string) => Promise<boolean>;
   close: () => void;
   apply: (field: 'title' | 'description', value: string) => void;
 }) {
@@ -48,7 +58,16 @@ export function VoiceSheet({
   const prefs = useVoicePrefs((s) => s.value);
   const [phase, set] = useState<Phase>('idle');
   const [message, notice] = useState('');
+  const [linked, link] = useState(() => !preview || paired());
+  const [code, setCode] = useState('');
   const [text, change] = useState('');
+  const [customTitle, setCustomTitle] = useState<string>();
+  const [saving, setSaving] = useState(false);
+  const submitting = useRef(false);
+  const typed = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const draft = task ? voiceTask(text) : undefined;
+  const intent = saveTask ? taskIntent(text) : undefined;
+  const title = customTitle ?? (intent === 'reviewTask' ? (draft?.title ?? '') : '');
   const recorder = useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true });
   const state = useAudioRecorderState(recorder, 200);
   const focused = useIsFocused();
@@ -56,28 +75,22 @@ export function VoiceSheet({
   const session = useRef({
     started: 0,
     generation: 0,
-    running: false,
+    recording: null as ReturnType<typeof preparedRecording> | null,
     locked: false,
     request: new AbortController(),
   }).current;
   const cancel = useCallback(async () => {
+    clearTimeout(typed.current);
     session.generation++;
     session.request.abort();
     review.current?.abort();
     // A stalled speech engine must not keep the microphone open.
     void output.stop().catch(() => {});
-    if (session.running) {
-      session.running = false;
-      try {
-        await recorder.stop();
-      } catch {
-        // An OS interruption may already have stopped capture.
-      } finally {
-        cleanup(recorder.uri);
-      }
-    }
+    const recording = session.recording;
+    session.recording = null;
+    if (recording) await recording.discard();
     await setAudioModeAsync({ allowsRecording: false }).catch(() => {});
-  }, [session, recorder]);
+  }, [session]);
   const dismiss = useCallback(() => {
     set('cancelled');
     void cancel().finally(close);
@@ -99,7 +112,8 @@ export function VoiceSheet({
     [cancel],
   );
   async function start() {
-    if (session.locked || session.running) return;
+    if (!linked || session.locked || session.recording || submitting.current) return;
+    clearTimeout(typed.current);
     session.locked = true;
     const id = ++session.generation;
     notice('');
@@ -118,6 +132,7 @@ export function VoiceSheet({
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
       if (id !== session.generation) return;
       await recorder.prepareToRecordAsync();
+      const recording = preparedRecording(recorder, Platform.OS === 'web', cleanup);
       if (id !== session.generation) {
         if (Platform.OS === 'web') {
           // Expo Audio 58 only releases tracks and metering in its stop listener.
@@ -128,15 +143,12 @@ export function VoiceSheet({
             prepared.dispatchEvent(new Event('stop'));
           }
         } else {
-          await recorder.stop().catch(() => {
-            /* Already released by unmount. */
-          });
-          cleanup(recorder.uri);
+          await recording.discard();
         }
         return;
       }
+      session.recording = recording;
       recorder.record();
-      session.running = true;
       session.started = Date.now();
       set('recording');
     } catch {
@@ -149,26 +161,83 @@ export function VoiceSheet({
       session.locked = false;
     }
   }
+  async function submitTask(name: string, description: string) {
+    if (!saveTask || submitting.current || !name.trim() || description.length > 10000) return;
+    clearTimeout(typed.current);
+    submitting.current = true;
+    setSaving(true);
+    const generation = session.generation;
+    try {
+      const ok = await saveTask(name.trim(), description).catch(() => false);
+      if (generation !== session.generation) return;
+      if (ok) close();
+      else notice('taskFailed');
+    } finally {
+      submitting.current = false;
+      setSaving(false);
+    }
+  }
+  function editTranscript(value: string) {
+    change(value);
+    clearTimeout(typed.current);
+    if (!saveTask || submitting.current) return;
+    const command = saveCommand(value);
+    // Keyboard dictation can deliver partial phrases before the user finishes.
+    if (!command) return;
+    const id = session.generation;
+    typed.current = setTimeout(() => {
+      if (id !== session.generation || session.recording || session.locked) return;
+      change(command.description);
+      void submitTask(customTitle?.trim() || command.title, command.description);
+    }, 1800);
+  }
   async function finish() {
-    if (!session.running || session.locked) return;
-    session.running = false;
+    const recording = session.recording;
+    if (!recording || session.locked) return;
+    session.recording = null;
     session.locked = true;
     const id = session.generation;
     session.request = new AbortController();
     set('processing');
     try {
-      await recorder.stop();
-      await setAudioModeAsync({ allowsRecording: false });
-      if (id !== session.generation) return;
-      if (!recorder.uri) throw Error();
-      const response = await upload(recorder.uri, prefs.input, session.request.signal);
-      if (id === session.generation) {
-        change(response.text);
+      const response = await recording.finish(async (uri) => {
+        if (id !== session.generation) return;
+        await setAudioModeAsync({ allowsRecording: false });
+        if (id !== session.generation) return;
+        return upload(uri, prefs.input, session.request.signal);
+      });
+      if (response && id === session.generation) {
+        const transcript = prefs.input === 'ta' ? tanglish(response.text) : response.text;
+        const command = saveTask && saveCommand(transcript, text);
+        if (command) {
+          const name =
+            command.description === text.trim() && customTitle?.trim()
+              ? customTitle
+              : command.title;
+          change(command.description);
+          setCustomTitle(name);
+          set('ready');
+          await submitTask(name, command.description);
+          return;
+        }
+        setCustomTitle(undefined);
+        change(transcript);
         set('ready');
-        if (prefs.enabled) void speak(t('voice.transcriptReady', { lng: prefs.output }), true);
+        if (prefs.enabled) {
+          const reply = saveTask ? taskIntent(transcript) : 'transcriptReady';
+          void speak(
+            t('voice.' + reply, {
+              lng: prefs.output,
+              title: saveTask ? voiceTask(transcript).title : '',
+            }),
+            true,
+            !!saveTask,
+          );
+        }
       }
     } catch (e) {
       if (id === session.generation) {
+        if (preview && !paired()) link(false);
         notice(
           e instanceof ApiClientError ? transcriptionError(e.code, e.statusCode) : 'recordFailed',
         );
@@ -176,7 +245,6 @@ export function VoiceSheet({
       }
     } finally {
       session.locked = false;
-      cleanup(recorder.uri);
     }
   }
   useEffect(() => {
@@ -190,14 +258,15 @@ export function VoiceSheet({
       Date.now() - session.started > 300 &&
       state.durationMillis > 0 &&
       !state.isRecording &&
-      session.running
+      session.recording
     ) {
       void cancel();
       notice('recordFailed');
       set('error');
     }
   }, [phase, state.durationMillis, state.isRecording, cancel, session]);
-  async function speak(utterance = text, confirmation = false) {
+  async function speak(utterance = text, confirmation = false, contextual = false) {
+    clearTimeout(typed.current);
     const id = ++session.generation;
     set('speaking');
     notice('');
@@ -211,40 +280,79 @@ export function VoiceSheet({
       notice(reason);
       events.failed();
     }
-    if (confirmation && prefs.output === 'ta') {
+    try {
+      await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
+    } catch {
+      fail('playbackFailed');
+      return;
+    }
+    if (id !== session.generation) return;
+    const choice = prefs.confirmation ?? 'valluvar';
+    const replay =
+      (!confirmation || contextual) &&
+      preview &&
+      prefs.neuralReplay &&
+      /[\u0B80-\u0BFF]/.test(utterance);
+    if (
+      preview &&
+      prefs.output === 'en' &&
+      prefs.englishReplay &&
+      !/[\u0B80-\u0BFF]/.test(utterance)
+    ) {
       const controller = new AbortController();
       review.current = controller;
-      const played = await playTamilReview(prefs.rate, controller.signal);
+      const played = await neuralReplay(utterance, 'ljspeech', prefs.rate, controller.signal).catch(
+        () => false,
+      );
+      if (review.current === controller) review.current = null;
+      if (id !== session.generation) return;
+      if (played) return events.done();
+    }
+    if (((confirmation && !contextual) || replay) && prefs.output === 'ta' && choice !== 'device') {
+      const controller = new AbortController();
+      review.current = controller;
+      const played =
+        confirmation && !contextual
+          ? await playTamilReview(prefs.rate, controller.signal, choice)
+          : await neuralReplay(utterance, choice, prefs.rate, controller.signal).catch(() => false);
       if (review.current === controller) review.current = null;
       if (id !== session.generation) return;
       if (played) {
         events.done();
         return;
       }
-      // If local audio is unavailable, use the same phrase with the device voice.
     }
-    let voices;
-    try {
-      voices = await output.voices();
-    } catch {
-      fail('voiceLookupFailed');
+    const voices = await output.voices().catch(() => null);
+    if (id !== session.generation) return;
+    const parts = playbackParts(voices ?? [], prefs, utterance);
+    if (!parts.length && confirmation && prefs.output === 'ta') {
+      const controller = new AbortController();
+      review.current = controller;
+      await playTamilReview(prefs.rate, controller.signal, choice);
+      if (review.current === controller) review.current = null;
+      events.done();
       return;
     }
-    try {
-      const voice = selectVoice(voices, prefs, utterance);
-      if (id !== session.generation) return;
-      if (!voice) {
-        fail('missing');
-        return;
-      }
-      output.speak(utterance, voice, prefs.rate, events.done, () => fail('playbackFailed'));
-    } catch {
-      fail('playbackFailed');
+    if (!parts.length) {
+      fail(voices ? 'missing' : 'voiceLookupFailed');
+      return;
     }
+    let index = 0;
+    function next() {
+      if (id !== session.generation) return;
+      const part = parts[index++];
+      if (!part) return events.done();
+      try {
+        output.speak(part.text, part.voice, prefs.rate, next, () => fail('playbackFailed'));
+      } catch {
+        fail('playbackFailed');
+      }
+    }
+    next();
   }
   const recording = phase === 'recording';
   const surface = useGlass();
-  const busy = phase === 'permission' || phase === 'processing';
+  const busy = saving || phase === 'permission' || phase === 'processing';
   const speaking = phase === 'speaking';
   const available = !busy && !recording && !speaking;
   return (
@@ -279,7 +387,36 @@ export function VoiceSheet({
                   contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}
                 >
                   <AppText variant="sectionHeading">{tr('modalTitle')}</AppText>
-                  {busy ? (
+                  {saveTask && <AppText variant="caption">{tr('saveHint')}</AppText>}
+                  <AppText variant="caption">
+                    {tr('input')} · {tr(prefs.input === 'ta' ? 'tanglish' : prefs.input)}
+                  </AppText>
+                  {!linked ? (
+                    <View style={{ gap: 10 }}>
+                      <AppText>{tr('pairHelp')}</AppText>
+                      <AppTextInput
+                        accessibilityLabel={tr('pairCode')}
+                        placeholder={tr('pairCode')}
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        secureTextEntry
+                        value={code}
+                        onChangeText={setCode}
+                      />
+                      <AppButton
+                        title={tr('pair')}
+                        onPress={() => {
+                          void pair(code)
+                            .then(() => {
+                              link(true);
+                              setCode('');
+                              notice('');
+                            })
+                            .catch(() => notice('pairCode'));
+                        }}
+                      />
+                    </View>
+                  ) : busy ? (
                     <ActivityIndicator color={c.primary} />
                   ) : (
                     !speaking && (
@@ -325,13 +462,24 @@ export function VoiceSheet({
                     </View>
                   )}
                   {message !== '' && <AppText tone="error">{tr(message)}</AppText>}
-                  {!!text && (
+                  {preview && linked && available ? (
+                    <AppButton
+                      variant="ghost"
+                      title={tr('unpair')}
+                      onPress={() => {
+                        unpair();
+                        link(false);
+                      }}
+                    />
+                  ) : null}
+                  {(!!text || (preview && available)) && (
                     <AppTextInput
+                      placeholder={preview ? tr('dictate') : undefined}
                       accessibilityLabel={tr('ready')}
                       multiline
                       editable={available}
                       value={text}
-                      onChangeText={change}
+                      onChangeText={editTranscript}
                       style={{ minHeight: 100 }}
                     />
                   )}
@@ -355,19 +503,47 @@ export function VoiceSheet({
                           onPress={() => void speak()}
                         />
                       )}
-                      {(['title', 'description'] as const).map((field) => (
-                        <AppButton
-                          key={field}
-                          title={tr(field)}
-                          onPress={() => {
-                            close();
-                            apply(field, text);
-                          }}
-                        />
-                      ))}
+                      {draft && saveTask ? (
+                        <>
+                          {intent && intent !== 'reviewTask' && (
+                            <AppText tone="warning" accessibilityLiveRegion="polite">
+                              {tr(intent)}
+                            </AppText>
+                          )}
+                          <AppText>{tr('taskTitle')}</AppText>
+                          <AppTextInput
+                            accessibilityLabel={tr('taskTitle')}
+                            value={title}
+                            maxLength={255}
+                            onChangeText={(value) => {
+                              clearTimeout(typed.current);
+                              setCustomTitle(value);
+                            }}
+                          />
+                          <AppButton
+                            title={tr('saveTask')}
+                            disabled={!title.trim() || draft.description.length > 10000}
+                            onPress={() => void submitTask(title, draft.description)}
+                          />
+                        </>
+                      ) : null}
+                      {!saveTask &&
+                        (task
+                          ? (['description'] as const)
+                          : (['title', 'description'] as const)
+                        ).map((field) => (
+                          <AppButton
+                            key={field}
+                            title={tr(task ? 'useTask' : field)}
+                            onPress={() => {
+                              close();
+                              apply(field, text);
+                            }}
+                          />
+                        ))}
                     </>
                   )}
-                  {available && (!!message || !!text) && (
+                  {available && linked && (!!message || !!text) && (
                     <AppButton
                       variant="secondary"
                       title={tr('retry')}

@@ -1,3 +1,5 @@
+import { authRouter } from '../modules/auth/routes';
+import { authorize } from '../modules/auth/session';
 import { voiceRouter } from '../modules/voice-assistant/voice.routes';
 import { router as planner } from '../modules/planner/routes';
 import { Router } from 'express';
@@ -20,6 +22,7 @@ export function createApiV1Router(deps: {
   if (deps.environment !== 'production')
     router.use(
       (req, res, next) => {
+        res.set('Cache-Control', 'no-store');
         const address = req.socket.remoteAddress?.replace(/^::ffff:/, '');
         if (
           address === '127.0.0.1' ||
@@ -30,6 +33,8 @@ export function createApiV1Router(deps: {
           return next();
         res.sendStatus(403);
       },
+      Router().use('/auth', authRouter(deps.environment)),
+      authorize,
       planner,
       Router().use('/voice', voiceRouter()),
     );

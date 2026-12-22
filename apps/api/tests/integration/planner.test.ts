@@ -1,10 +1,12 @@
+import { beforeEach } from 'vitest';
+import { bearer } from './fixture';
 import pino from 'pino';
 import request from 'supertest';
 import { expect, it, vi } from 'vitest';
 import { createApp } from '../../src/app';
 import { PrismaHealthRepository } from '../../src/modules/health/health.repository';
 import { db } from '../../src/modules/planner/repository';
-const client = request(
+const client = request.agent(
   createApp({
     logger: pino({ level: 'silent' }),
     healthRepository: new PrismaHealthRepository(db),
@@ -15,6 +17,9 @@ const client = request(
   }),
 );
 const test = it.runIf(process.env.PLANNER_TEST === '1');
+beforeEach(async () => {
+  if (process.env.PLANNER_TEST === '1') client.set('Authorization', await bearer());
+});
 const prefix = '/api/v1/';
 test('tasks persist, filter, restore and delete', async () => {
   await client.get(prefix + 'health/ready').expect(200);
@@ -192,12 +197,15 @@ test('continuous tasks carry one pending row, then reset at Kolkata midnight acr
   const tasks = prefix + 'tasks';
   const rows = async (path = prefix + 'todo') =>
     (await client.get(path).query({ search }).expect(200)).body.data;
-  const clock = (time: string) => vi.setSystemTime(new Date(time));
+  const clock = async (time: string) => {
+    vi.setSystemTime(new Date(time));
+    client.set('Authorization', await bearer());
+  };
   const normalTitle = search + ' once';
   const title = search + ' daily';
   vi.useFakeTimers({ toFake: ['Date'] });
   try {
-    clock('2026-01-01T18:29:00Z');
+    await clock('2026-01-01T18:29:00Z');
     const normal = (await client.post(tasks).send({ title: normalTitle }).expect(201)).body.data;
     const task = tasks + '/' + normal.id;
     expect(await rows(rules)).toEqual([]);
@@ -218,7 +226,7 @@ test('continuous tasks carry one pending row, then reset at Kolkata midnight acr
     expect(await rows(tasks)).toMatchObject([{ id: normal.id }]);
     await client.patch(parent).send({ priority: 'high' }).expect(200);
     for (const time of ['2026-01-01T18:29:59Z', '2026-01-01T18:30:00Z', '2026-01-14T18:29:59Z']) {
-      clock(time);
+      await clock(time);
       const items = await rows();
       expect(items).toHaveLength(2);
       expect(items).toEqual(
@@ -244,7 +252,7 @@ test('continuous tasks carry one pending row, then reset at Kolkata midnight acr
     }
     expect(await rows(rules)).toMatchObject([{ isPaused: false }]);
     await db.$disconnect();
-    clock('2026-01-14T18:30:00Z');
+    await clock('2026-01-14T18:30:00Z');
     const reads = await Promise.all(Array.from({ length: 6 }, () => rows()));
     for (const result of reads) {
       expect(result).toEqual(reads[0]);
@@ -267,7 +275,7 @@ test('continuous tasks carry one pending row, then reset at Kolkata midnight acr
       .patch(history + '/' + past[0].id + '/status')
       .send({ status: 'completed' })
       .expect(200);
-    clock('2026-04-30T10:00:00Z');
+    await clock('2026-04-30T10:00:00Z');
     expect(await rows()).toContainEqual(
       expect.objectContaining({
         sourceId: rule.id,
@@ -290,7 +298,7 @@ test('continuous tasks carry one pending row, then reset at Kolkata midnight acr
     await client.delete(parent).expect(200);
     await client.get(parent).expect(404);
     await client.patch(status).send({ status: 'pending' }).expect(404);
-    clock('2026-06-10T00:00:00Z');
+    await clock('2026-06-10T00:00:00Z');
     expect(await rows()).toEqual([]);
     expect(await rows(rules)).toEqual([]);
     expect(await db.recurringTaskOccurrence.count({ where: { recurringTaskId: rule.id } })).toBe(3);

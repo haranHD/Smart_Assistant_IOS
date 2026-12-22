@@ -1,3 +1,4 @@
+import { PopupContext, useSavePopup } from '@/components/ui/SavePopup';
 import { GlassSurface, Reflection } from '@/components/ui/GlassSurface';
 import { Children, type ReactNode } from 'react';
 import { Stack } from 'expo-router';
@@ -9,6 +10,7 @@ import { AppText, AppButton } from '@/components/ui';
 import { useAppTheme } from '@/theme';
 export function Page({ title, children }: { title: string; children: ReactNode }) {
   const { t } = useTranslation();
+  const { show, popup } = useSavePopup();
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1 }}>
       <Reflection strength={0.35} />
@@ -26,8 +28,9 @@ export function Page({ title, children }: { title: string; children: ReactNode }
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
       >
-        {children}
+        <PopupContext.Provider value={show}>{children}</PopupContext.Provider>
       </ScrollView>
+      {popup}
     </SafeAreaView>
   );
 }

@@ -33,7 +33,10 @@ export function createApp(options: CreateAppOptions): Express {
   app.use(
     pinoHttp({
       logger: options.logger,
-      serializers: { req: (r) => ({ method: r.method, url: r.url?.split('?')[0] }) },
+      serializers: {
+        res: (r) => ({ statusCode: r.statusCode }),
+        req: (r) => ({ method: r.method, url: r.url?.split('?')[0] }),
+      },
       customProps: (_req, res) => ({
         requestId: (res as express.Response).locals?.requestId,
       }),

@@ -1,7 +1,3 @@
-// Planner (Smart Note Assistant)
-// Note: Authentication and synchronization tables are intentionally omitted
-// until client requirements and conflict-resolution policies are approved.
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -59,7 +55,7 @@ model UserPreference {
   defaultFilter   TodoFilter @default(all)
   taskSort        TaskSort   @default(newest)
 
-  ownerId              String       @unique @default("development")
+  ownerId              String       @unique
   theme                String       @default("light")
   notificationsEnabled Boolean      @default(true)
   id                   String       @id @default(uuid()) @db.Uuid
@@ -76,7 +72,7 @@ model UserPreference {
 model Task {
   description String?
   priority    Priority   @default(normal)
-  ownerId     String     @default("development")
+  ownerId     String
   id          String     @id @default(uuid()) @db.Uuid
   title       String     @db.VarChar(255)
   status      TaskStatus @default(pending)
@@ -99,7 +95,7 @@ model RecurringTask {
   scheduledTime String?
   description   String?
   priority      Priority            @default(normal)
-  ownerId       String              @default("development")
+  ownerId       String
   id            String              @id @default(uuid()) @db.Uuid
   title         String              @db.VarChar(255)
   frequency     RecurrenceFrequency
@@ -138,7 +134,7 @@ model RecurringTaskOccurrence {
 }
 
 model Note {
-  ownerId   String   @default("development")
+  ownerId   String
   id        String   @id @default(uuid()) @db.Uuid
   title     String   @db.VarChar(255)
   content   String   @db.Text
@@ -155,7 +151,7 @@ model Reminder {
   description     String?
   timezone        String
   status          TaskStatus         @default(pending)
-  ownerId         String             @default("development")
+  ownerId         String
   id              String             @id @default(uuid()) @db.Uuid
   title           String             @db.VarChar(255)
   targetType      ReminderTargetType @default(STANDALONE) @map("target_type")
@@ -174,4 +170,47 @@ model Reminder {
   @@index([ownerId, updatedAt])
   @@index([isEnabled, remindAt])
   @@map("reminders")
+}
+
+model Identity {
+  id            String          @id @default(uuid()) @db.Uuid
+  issuer        String
+  audience      String
+  subject       String
+  verifiedEmail String?
+  createdAt     DateTime        @default(now())
+  sessions      DeviceSession[]
+
+  @@unique([issuer, audience, subject])
+}
+
+model LoginNonce {
+  digest    String   @id
+  audience  String
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+model DeviceSession {
+  id          String              @id @default(uuid()) @db.Uuid
+  userId      String              @db.Uuid
+  user        Identity            @relation(fields: [userId], references: [id])
+  channel     String
+  createdAt   DateTime            @default(now())
+  expiresAt   DateTime
+  idleUntil   DateTime
+  revokedAt   DateTime?
+  credentials RefreshCredential[]
+
+  @@index([userId, revokedAt])
+}
+
+model RefreshCredential {
+  digest    String        @id
+  sessionId String        @db.Uuid
+  session   DeviceSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  usedAt    DateTime?
+
+  @@index([sessionId])
 }
