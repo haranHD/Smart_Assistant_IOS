@@ -7,7 +7,7 @@ import {
   Bell,
   CircleCheck,
   FileText,
-  Repeat,
+  RefreshCw,
   Search,
   ServerOff,
   WifiOff,
@@ -120,7 +120,7 @@ export function Empty({
   const { t } = useTranslation();
   const Icon = filtered
     ? Search
-    : { todo: CircleCheck, repetitive: Repeat, details: FileText, reminder: Bell }[kind];
+    : { todo: CircleCheck, repetitive: RefreshCw, details: FileText, reminder: Bell }[kind];
   return (
     <AppCard style={{ ...center, paddingVertical: 24 }}>
       <Icon size={26} strokeWidth={1.6} color={blue} />

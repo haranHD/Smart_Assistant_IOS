@@ -14,7 +14,7 @@ import {
 import { Tabs } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { selectionAsync } from 'expo-haptics';
-import { Bell, CircleCheck, FileText, Repeat } from 'lucide-react-native';
+import { Bell, CircleCheck, FileText, RefreshCw } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import Animated, {
   Easing,
@@ -31,7 +31,7 @@ import { textStyle } from '@/theme/typography';
 
 const tabs = [
   { name: 'index', key: 'todo', icon: CircleCheck },
-  { name: 'repetitive', key: 'repetitive', icon: Repeat },
+  { name: 'repetitive', key: 'repetitive', icon: RefreshCw },
   { name: 'details', key: 'details', icon: FileText },
   { name: 'reminders', key: 'reminder', icon: Bell },
 ] as const;
