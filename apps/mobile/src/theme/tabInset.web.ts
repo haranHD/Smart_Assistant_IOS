@@ -1,35 +1,33 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { previewInsets } from './previewInsets';
 
-// Mobile Safari can report a layout viewport taller than its visible area.
-// Some embedded phone previews draw the browser controls over the iframe
-// without reporting either a safe inset or a reduced visual viewport.
+function readBottom() {
+  const height = document.documentElement.clientHeight;
+  const frame = previewInsets(window.self !== window.top, window.innerWidth, height);
+  // The preview paints its own toolbar. Read this synchronously on every mount
+  // and ignore transient visual viewport offsets from focus and scrolling.
+  if (frame) return frame.bottom;
+  const viewport = window.visualViewport;
+  if (viewport && viewport.scale !== 1) return 0;
+  const visible = viewport ? viewport.height + viewport.offsetTop : window.innerHeight;
+  return Math.max(0, Math.ceil(height - visible));
+}
+
+function subscribe(notify: () => void) {
+  const viewport = window.visualViewport;
+  window.addEventListener('resize', notify);
+  viewport?.addEventListener('resize', notify);
+  viewport?.addEventListener('scroll', notify);
+  return () => {
+    window.removeEventListener('resize', notify);
+    viewport?.removeEventListener('resize', notify);
+    viewport?.removeEventListener('scroll', notify);
+  };
+}
+
+const serverBottom = () => 0;
+
 export function useTabInset(bottom: number) {
-  const [inset, setInset] = useState(bottom);
-  useEffect(() => {
-    const viewport = window.visualViewport;
-    const update = () => {
-      if (viewport && viewport.scale !== 1) return;
-      const height = document.documentElement.clientHeight;
-      const frame = previewInsets(window.self !== window.top, window.innerWidth, height);
-      if (frame) {
-        // Ignore transient visualViewport shifts caused by opening/closing modals.
-        setInset(Math.max(bottom, frame.bottom));
-        return;
-      }
-      const visible = viewport ? viewport.height + viewport.offsetTop : window.innerHeight;
-      const covered = Math.max(0, Math.ceil(height - visible));
-      setInset(Math.max(bottom, covered));
-    };
-    update();
-    window.addEventListener('resize', update);
-    viewport?.addEventListener('resize', update);
-    viewport?.addEventListener('scroll', update);
-    return () => {
-      window.removeEventListener('resize', update);
-      viewport?.removeEventListener('resize', update);
-      viewport?.removeEventListener('scroll', update);
-    };
-  }, [bottom]);
-  return Math.max(bottom, inset);
+  const covered = useSyncExternalStore(subscribe, readBottom, serverBottom);
+  return Math.max(bottom, covered);
 }

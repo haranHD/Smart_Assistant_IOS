@@ -14,7 +14,7 @@ import {
 import { Tabs } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { selectionAsync } from 'expo-haptics';
-import { Bell, CircleCheck, FileText, RefreshCw } from 'lucide-react-native';
+import { Bell, CircleCheck, FileText, Repeat } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import Animated, {
   Easing,
@@ -31,7 +31,7 @@ import { textStyle } from '@/theme/typography';
 
 const tabs = [
   { name: 'index', key: 'todo', icon: CircleCheck },
-  { name: 'repetitive', key: 'repetitive', icon: RefreshCw },
+  { name: 'repetitive', key: 'repetitive', icon: Repeat },
   { name: 'details', key: 'details', icon: FileText },
   { name: 'reminders', key: 'reminder', icon: Bell },
 ] as const;
@@ -53,7 +53,9 @@ function TabContent({
   const typography = useTextStyle('navigation', title);
   return (
     <>
-      <Icon size={22} color={color} strokeWidth={1.8} />
+      <View style={styles.icon}>
+        <Icon size={22} color={color} strokeWidth={1.8} />
+      </View>
       <Text
         style={[typography, styles.label, { fontSize, color }]}
         numberOfLines={1}
@@ -127,7 +129,12 @@ function FloatingBar({ state, emitter, navigateToTab, insets }: BottomTabBarProp
   });
   return (
     <View
-      style={{ backgroundColor: colors.background, paddingBottom: bottom, paddingHorizontal: side }}
+      style={{
+        flexShrink: 0,
+        backgroundColor: colors.background,
+        paddingBottom: bottom,
+        paddingHorizontal: side,
+      }}
     >
       <View style={styles.panel}>
         <FrostedLayer kind="panel" radius={22} />
@@ -247,5 +254,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     borderRadius: 16,
   },
+  icon: { width: 22, height: 22, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   label: { textAlign: 'center', maxWidth: '100%', marginTop: 2, lineHeight: 18 },
 });
