@@ -158,9 +158,11 @@ export const OrbitalHaloProgressCard = memo(function OrbitalHaloProgressCard({
     done = state === 'done';
   const motion = useMotion();
   const moving = motion && !empty;
-  const size = Math.min(138, Math.max(116, width * 0.35), Math.max(88, width - 196));
-  const stacked = width / fontScale < 290;
-  const fontSize = width < 360 ? 36 : 42;
+  const contentWidth = Math.min(width - 32, 648);
+  const stackMain = contentWidth / fontScale < 260;
+  const size = Math.min(138, Math.max(96, contentWidth * 0.34), Math.max(88, contentWidth - 180));
+  const stacked = contentWidth / fontScale < 290;
+  const fontSize = contentWidth < 330 ? 34 : contentWidth < 360 ? 36 : 42;
   const numberStyle = useTextStyle('progress', '0%');
   const progress = useSharedValue(fraction);
   const breath = useSharedValue(0);
@@ -252,8 +254,8 @@ export const OrbitalHaloProgressCard = memo(function OrbitalHaloProgressCard({
           <Rect width="100%" height="100%" fill={'url(#' + id + 'bg)'} />
         </Svg>
       </View>
-      <View style={styles.main}>
-        <View style={styles.copy}>
+      <View style={[styles.main, stackMain && styles.mainStacked]}>
+        <View style={[styles.copy, stackMain && styles.copyCentered]}>
           <AppText variant="taskTitle" style={styles.title}>
             {title}
           </AppText>
@@ -363,8 +365,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: ink.border,
   },
-  main: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  main: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  mainStacked: { flexDirection: 'column', alignItems: 'center', gap: 12 },
   copy: { flex: 1, minWidth: 0, gap: 2 },
+  copyCentered: { alignItems: 'center' },
   title: { color: ink.textPrimary },
   counter: {
     padding: 0,

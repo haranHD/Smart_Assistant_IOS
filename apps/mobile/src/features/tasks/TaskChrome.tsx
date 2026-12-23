@@ -63,14 +63,16 @@ export function TaskNavigation({
           </AppText>
         </View>
       </Animated.View>
-      <Pressable
-        accessibilityLabel={t('screens.settings.title')}
-        accessibilityRole="button"
-        onPress={settings}
-        style={({ pressed }) => [styles.target, pressed && styles.pressed]}
-      >
-        <TaskSymbol name="gearshape" fallback={Settings} />
-      </Pressable>
+      <View pointerEvents="box-none" style={styles.navInner}>
+        <Pressable
+          accessibilityLabel={t('screens.settings.title')}
+          accessibilityRole="button"
+          onPress={settings}
+          style={({ pressed }) => [styles.target, pressed && styles.pressed]}
+        >
+          <TaskSymbol name="gearshape" fallback={Settings} />
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -137,8 +139,13 @@ const styles = StyleSheet.create({
     right: 0,
     height: barHeight,
     zIndex: 1,
-    alignItems: 'flex-end',
+    alignItems: 'center',
     justifyContent: 'center',
+  },
+  navInner: {
+    width: '100%',
+    maxWidth: 680,
+    alignItems: 'flex-end',
     paddingRight: 12,
   },
   material: {

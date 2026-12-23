@@ -74,7 +74,9 @@ function FloatingBar({ state, emitter, navigateToTab, insets }: BottomTabBarProp
   const side = 12 + Math.max(insets.left, insets.right);
   const { width, fontScale, scale } = useWindowDimensions();
   const [rowWidth, setRowWidth] = useState(0);
-  const itemWidth = (rowWidth || width - 2 * (side + inset)) / state.routes.length;
+  const maxBarWidth = 648 + 2 * inset;
+  const fallbackRowWidth = Math.min(width - 2 * side, maxBarWidth) - 2 * inset;
+  const itemWidth = (rowWidth || fallbackRowWidth) / state.routes.length;
   const position = useSharedValue(state.index);
   const [reduce, setReduce] = useState(useReducedMotion());
   const [keyboard, setKeyboard] = useState(Keyboard.isVisible());
@@ -210,6 +212,9 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   panel: {
+    width: '100%',
+    maxWidth: 660,
+    alignSelf: 'center',
     padding: inset - 1,
     borderColor: glass.edge,
     borderTopColor: glass.rim,

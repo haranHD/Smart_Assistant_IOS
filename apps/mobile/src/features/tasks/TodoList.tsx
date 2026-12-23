@@ -19,18 +19,29 @@ export function TodoHeader({
 }) {
   const { t } = useTranslation();
   const title = t('app.name');
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
+  const contentWidth = Math.min(width - 32, 648);
+  const titleSize = Math.min(28, Math.max(20, (contentWidth - 52) / 11));
   const large = useAnimatedStyle(() => ({
     opacity: interpolate(offset.value, [0, 38], [1, 0], 'clamp'),
     transform: [{ translateY: interpolate(offset.value, [0, 46], [0, 8], 'clamp') }],
   }));
   return (
     <View style={styles.header}>
-      <Animated.View style={large}>
+      <Animated.View style={[styles.titleWrap, large]}>
         <AppText
           variant="mainTitle"
           accessibilityRole="header"
-          style={[styles.large, { fontSize: Math.min(28, Math.max(20, (width - 84) / 11)) }]}
+          numberOfLines={2}
+          adjustsFontSizeToFit
+          minimumFontScale={0.78}
+          style={[
+            styles.large,
+            {
+              fontSize: titleSize,
+              lineHeight: Math.round(titleSize * (fontScale > 1.2 ? 1.2 : 1.3)),
+            },
+          ]}
         >
           {title}
         </AppText>
@@ -57,9 +68,11 @@ export function TodoControls({
 
   const [expanded, setExpanded] = useState(filter !== 'all');
   const { width, fontScale } = useWindowDimensions();
+  const contentWidth = Math.min(width - 32, 648);
+  const stackControls = contentWidth / fontScale < 300;
   return (
     <View style={styles.tools}>
-      <View style={[styles.controls, width / fontScale < 310 && styles.stacked]}>
+      <View style={[styles.controls, stackControls && styles.stacked]}>
         <View
           style={[styles.search, { backgroundColor: colors.surface, borderColor: colors.border }]}
         >
@@ -171,20 +184,21 @@ export function PlannerFilters({
 const styles = StyleSheet.create({
   fill: { flex: 1, minWidth: 0 },
   header: { gap: 16 },
+  titleWrap: { minHeight: 44, justifyContent: 'center' },
   large: {
     color: colors.textPrimary,
-    lineHeight: 42,
-    paddingRight: 46,
+    paddingRight: 48,
   },
   target: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.65 },
   tools: { gap: 10, marginBottom: 2 },
-  controls: { flexDirection: 'row', gap: 10 },
+  controls: { flexDirection: 'row', alignItems: 'stretch', gap: 10 },
   stacked: { flexDirection: 'column' },
   search: {
     flexDirection: 'row',
     flexGrow: 1,
     flexShrink: 1,
+    minWidth: 0,
     alignItems: 'center',
     paddingLeft: 12,
     borderWidth: StyleSheet.hairlineWidth,
@@ -199,6 +213,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
     gap: 6,
   },
   filters: { flexDirection: 'row', flexWrap: 'wrap', borderRadius: 12, padding: 4 },

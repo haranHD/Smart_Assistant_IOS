@@ -488,6 +488,9 @@ export function Planner({ kind }: { kind: Kind }) {
           contentContainerStyle={{
             gap: spacing.md,
             paddingBottom: scrollClearance,
+            width: '100%',
+            maxWidth: 648,
+            alignSelf: 'center',
           }}
         >
           {kind === 'todo' ? (
