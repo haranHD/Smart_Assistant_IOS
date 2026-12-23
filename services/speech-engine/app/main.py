@@ -2,6 +2,8 @@ import asyncio
 import io
 import os
 import time
+from itertools import chain
+from pathlib import Path
 from contextlib import asynccontextmanager
 
 
@@ -14,7 +16,20 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.datastructures import UploadFile
 
-load_dotenv()
+from app import bulbul, saaras
+
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+PROVIDER = os.getenv("STT_PROVIDER", "faster-whisper")
+APPROVED = os.getenv("SARVAM_UPLOAD_APPROVED") == "1"
+MODE = os.getenv("SARVAM_MODE", "codemix")
+FALLBACK = os.getenv("SARVAM_FALLBACK", "1") == "1"
+CLOUD_TIMEOUT = float(os.getenv("SARVAM_TIMEOUT_SECONDS", "12"))
+RETRIES = int(os.getenv("SARVAM_CONNECT_RETRIES", "0"))
+if (PROVIDER not in ("faster-whisper", "sarvam") or MODE not in saaras.MODES
+        or not 0 < CLOUD_TIMEOUT <= 30 or RETRIES not in (0, 1)):
+    raise ValueError("Invalid speech provider configuration")
+if PROVIDER == "sarvam" and (not APPROVED or not os.getenv("SARVAM_API_KEY", "").strip()):
+    raise ValueError("Sarvam requires upload approval and a worker key")
 LIMIT = int(os.getenv("MAX_AUDIO_SIZE_MB", "10")) * 1024**2
 SECONDS = int(os.getenv("MAX_AUDIO_DURATION_SECONDS", "60"))
 TIMEOUT = float(os.getenv("SPEECH_TIMEOUT_SECONDS", "90"))
@@ -71,7 +86,7 @@ def decode(data):
             if not source.streams.audio or source.streams.video:
                 raise ValueError()
             converter = av.AudioResampler(format="fltp", layout="mono", rate=16000)
-            for frame in source.decode(audio=0):
+            for frame in chain(source.decode(audio=0), [None]):
                 for sample in converter.resample(frame):
                     count += sample.samples
                     if count > SECONDS * 16000:
@@ -84,11 +99,14 @@ def decode(data):
     return np.concatenate(chunks)
 
 
-def infer(data, language):
-    start = time.perf_counter()
+def prepare(data):
     samples = decode(data)
     if not np.isfinite(samples).all() or np.max(np.abs(samples)) < 0.001:
         raise HTTPException(422, "NO_SPEECH")
+    return samples
+
+
+def infer(samples, language, start):
     auto = language == "auto"
     hints = {}
     if language == "ta":
@@ -103,6 +121,37 @@ def infer(data, language):
                       languageProbability=info.language_probability if auto else None,
                       audioDurationSeconds=len(samples)/16000,
                       processingTimeMs=round((time.perf_counter()-start)*1000))
+
+
+async def native(fn, *args):
+    # A native call cannot be interrupted safely. Hold the slot until it exits.
+    pending = asyncio.create_task(asyncio.to_thread(fn, *args))
+    try:
+        return await asyncio.shield(pending)
+    except asyncio.CancelledError:
+        await asyncio.gather(pending, return_exceptions=True)
+        raise
+
+
+async def process(data, language, local_only):
+    start = time.perf_counter()
+    samples = await native(prepare, data)
+    if PROVIDER == "sarvam" and APPROVED and not local_only and len(samples) < saaras.LIMIT:
+        try:
+            result = await saaras.recognize(samples, language, MODE,
+                                            timeout=CLOUD_TIMEOUT, retries=RETRIES)
+        except saaras.Unavailable:
+            if not FALLBACK:
+                raise HTTPException(503, "SERVICE_UNAVAILABLE") from None
+        else:
+            if not result.transcript.strip():
+                raise HTTPException(422, "NO_SPEECH")
+            code = (result.language_code or language).split("-")[0].lower()
+            return Transcript(text=result.transcript.strip(), detectedLanguage=code,
+                              languageProbability=result.language_probability if language == "auto" else None,
+                              audioDurationSeconds=len(samples)/16000,
+                              processingTimeMs=round((time.perf_counter()-start)*1000))
+    return await native(infer, samples, language, start)
 
 
 def release(future):
@@ -136,9 +185,16 @@ async def transcribe(request: Request) -> Transcript:
                 data = await audio.read(LIMIT + 1)
                 if len(data) > LIMIT:
                     raise HTTPException(413, "TOO_LARGE")
-            job = asyncio.create_task(asyncio.to_thread(infer, data, language))
+            if await request.is_disconnected():
+                raise HTTPException(499, "CANCELLED")
+            local_only = request.headers.get("x-local-only") == "1"
+            job = asyncio.create_task(process(data, language, local_only))
             job.add_done_callback(release)
-            return await asyncio.shield(job)
+            while not job.done():
+                await asyncio.wait({job}, timeout=.1)
+                if await request.is_disconnected():
+                    raise HTTPException(499, "CANCELLED")
+            return job.result()
     except TimeoutError:
         raise HTTPException(504, "TIMEOUT")
     except HTTPException:
@@ -148,6 +204,22 @@ async def transcribe(request: Request) -> Transcript:
     finally:
         if job is None:
             busy = False
+        elif not job.done():
+            job.cancel()
+
+
+@app.post("/synthesize")
+async def synthesize(item: bulbul.Speech, request: Request):
+    job = asyncio.create_task(bulbul.synthesize(item))
+    try:
+        while not job.done():
+            await asyncio.wait({job}, timeout=.1)
+            if await request.is_disconnected():
+                raise HTTPException(499, "CANCELLED")
+        return JSONResponse({"wav": job.result()}, headers={"Cache-Control": "no-store"})
+    finally:
+        job.cancel()
+        await asyncio.gather(job, return_exceptions=True)
 
 
 @app.post("/preview-speech/{voice}")

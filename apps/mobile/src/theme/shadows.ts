@@ -1,6 +1,8 @@
+import { lightColors } from './colors';
+
 export const shadows = {
   voiceAction: {
-    shadowColor: '#172C42',
+    shadowColor: lightColors.textPrimary,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.18,
     shadowRadius: 8,

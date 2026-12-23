@@ -1,3 +1,4 @@
+import { lightColors } from '@/theme/colors';
 import * as Apple from 'expo-apple-authentication';
 import { useState, useEffect } from 'react';
 import { Text } from 'react-native';
@@ -20,7 +21,7 @@ export default function Login({ ta, busy, run }: Props) {
   }
   if (!available)
     return (
-      <Text>
+      <Text style={{ color: lightColors.textPrimary }}>
         {available === false
           ? ta
             ? 'ஆப்பிள் உள்நுழைவு கிடைக்கவில்லை'

@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query';
 import { reminderStore } from './reminderStore';
 import { preview } from '@/config/preview';
 import { createPreview } from './preview';
@@ -32,6 +33,7 @@ export const apiClient = axios.create({
 
 apiClient.interceptors.request.use((request) => {
   if (preview) return request;
+  if (!onlineManager.isOnline()) throw new ApiClientError({ message: 'Offline', code: 'OFFLINE' });
   const session = current();
   if (session && (request.baseURL !== config.apiBaseUrl || !request.url?.startsWith('/api/v1/')))
     throw Error('Unexpected API destination');
@@ -64,6 +66,7 @@ export async function logout(all = false) {
 apiClient.interceptors.response.use(
   (response) => response,
   (error: unknown) => {
+    if (error instanceof ApiClientError) throw error;
     if (error instanceof AxiosError) {
       const apiError = error.response?.data as ApiErrorResponse | undefined;
       return Promise.reject(

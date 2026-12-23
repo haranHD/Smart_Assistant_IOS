@@ -30,7 +30,6 @@ export function pageQuery(path: string, index: number, options: Options = {}) {
       const { data } = await apiClient.get<{ data: Page }>('/api/v1/' + path, { params, signal });
       return data.data;
     },
-    retry: false,
   };
 }
 
@@ -72,7 +71,6 @@ export function useTask(path: 'tasks' | 'repetitive-tasks', id?: string) {
   return useQuery({
     queryKey: ['planner', path, id],
     enabled: !!id,
-    retry: false,
     queryFn: async () =>
       (await apiClient.get<{ data: Item }>('/api/v1/' + path + '/' + encodeURIComponent(id!))).data
         .data,

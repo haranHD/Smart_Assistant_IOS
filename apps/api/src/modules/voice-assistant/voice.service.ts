@@ -9,7 +9,7 @@ export class SpeechFailure extends Error {
   }
 }
 export type Provider = (signal: AbortSignal, body?: FormData) => Promise<unknown>;
-export const localProvider: Provider = async (signal, body) => {
+function worker(path: string) {
   const url = new URL(process.env.SPEECH_SERVICE_URL ?? 'http://127.0.0.1:8001');
   if (
     url.protocol !== 'http:' ||
@@ -18,7 +18,23 @@ export const localProvider: Provider = async (signal, body) => {
     url.password
   )
     throw new SpeechFailure(503, 'SERVICE_UNAVAILABLE');
-  const response = await fetch(new URL(body ? '/transcribe' : '/health/ready', url), {
+  return new URL(path, url);
+}
+
+export async function synthesize(body: unknown, signal: AbortSignal) {
+  const response = await fetch(worker('/synthesize'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(14000)]),
+    redirect: 'error',
+  });
+  if (!response.ok) throw new SpeechFailure(503, 'TTS_UNAVAILABLE');
+  return z.object({ wav: z.string().max(4000000).startsWith('UklG') }).parse(await response.json());
+}
+
+export const localProvider: Provider = async (signal, body) => {
+  const response = await fetch(worker(body ? '/transcribe' : '/health/ready'), {
     method: body ? 'POST' : 'GET',
     body,
     signal,

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { previewInsets } from './previewInsets';
 
 // Mobile Safari can report a layout viewport taller than its visible area.
 // Some embedded phone previews draw the browser controls over the iframe
@@ -10,12 +11,10 @@ export function useTabInset(bottom: number) {
     const update = () => {
       if (viewport && viewport.scale !== 1) return;
       const height = document.documentElement.clientHeight;
-      const embeddedPhone =
-        window.self !== window.top && window.innerWidth <= 480 && height > window.innerWidth;
-      if (embeddedPhone) {
-        // Embedded phone previews draw a fixed browser toolbar (~84px) over the iframe.
+      const frame = previewInsets(window.self !== window.top, window.innerWidth, height);
+      if (frame) {
         // Ignore transient visualViewport shifts caused by opening/closing modals.
-        setInset(Math.max(bottom, 84));
+        setInset(Math.max(bottom, frame.bottom));
         return;
       }
       const visible = viewport ? viewport.height + viewport.offsetTop : window.innerHeight;

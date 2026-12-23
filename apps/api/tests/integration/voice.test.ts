@@ -2,6 +2,23 @@ import express from 'express';
 import request from 'supertest';
 import { it, expect, vi } from 'vitest';
 import { voiceRouter } from '../../src/modules/voice-assistant/voice.routes';
+it('validates speech requests and masks upstream failures', async () => {
+  const speak = vi.fn().mockResolvedValueOnce({ wav: 'UklG' }).mockRejectedValue(Error('secret'));
+  const client = request(express().use(express.json()).use(voiceRouter(undefined, speak)));
+  const body = { language: 'ta', voice: 'narrator', pace: 1, text: 'சரி' };
+  await client
+    .post('/synthesize')
+    .send({ ...body, pace: 5 })
+    .expect(400);
+  await client
+    .post('/synthesize')
+    .send({ ...body, text: 'x'.repeat(301) })
+    .expect(400);
+  expect(speak).not.toHaveBeenCalled();
+  await client.post('/synthesize').send(body).expect('Cache-Control', 'no-store').expect(200);
+  const failure = await client.post('/synthesize').send(body).expect(503);
+  expect(failure.text).not.toContain('secret');
+});
 it('validates multipart and forwards only the speech contract', async () => {
   const mock = vi.fn().mockResolvedValue({
     text: 'தமிழ்',

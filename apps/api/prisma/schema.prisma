@@ -172,6 +172,20 @@ model Reminder {
   @@map("reminders")
 }
 
+model VoiceReceipt {
+  ownerId String
+  requestId String @db.Uuid
+  sessionId String @db.Uuid
+  fingerprint String
+  intent String
+  recordId String? @db.Uuid
+  version DateTime? @db.Timestamptz(6)
+  state String
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  @@id([ownerId, requestId])
+  @@map("voice_receipts")
+}
+
 model Identity {
   id            String          @id @default(uuid()) @db.Uuid
   issuer        String

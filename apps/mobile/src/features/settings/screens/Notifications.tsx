@@ -1,3 +1,4 @@
+import { switchTrack } from '@/theme/colors';
 import { usePagePopup } from '@/components/ui/SavePopup';
 import { AppState, Platform, Switch, Linking } from 'react-native';
 import { useEffect, useState } from 'react';
@@ -18,6 +19,7 @@ export function Notifications() {
   const [busy, setBusy] = useState(false);
   const permission = useQuery({
     queryKey: ['osPermission'],
+    networkMode: 'always',
     queryFn: async () =>
       Platform.OS === 'ios'
         ? (await (await import('expo-notifications')).getPermissionsAsync()).status
@@ -65,6 +67,7 @@ export function Notifications() {
         <Group foot={a('notificationHelp')}>
           <Row label={a('alerts')}>
             <Switch
+              trackColor={switchTrack}
               accessibilityLabel={a('alerts')}
               value={prefs.data.notificationsEnabled}
               disabled={busy || save.isPending}

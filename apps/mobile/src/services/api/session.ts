@@ -18,7 +18,12 @@ auth.interceptors.request.use((request) => {
 });
 type Session = { accessToken: string; refreshToken?: string; userId: string; sessionId: string };
 type Step = 'boot' | 'login' | 'unlock' | 'setup' | 'change' | 'recover' | 'ready' | 'storageError';
-export const useSession = create<{ current?: Session; expired: boolean; step: Step }>(() => ({
+export const useSession = create<{
+  current?: Session;
+  expired: boolean;
+  step: Step;
+  validation?: 'pending' | 'failed';
+}>(() => ({
   step: vault ? 'boot' : 'login',
   expired: false,
 }));
@@ -30,7 +35,7 @@ export function owner() {
   return id;
 }
 function accept(value: Session) {
-  useSession.setState({ current: value, expired: false, step: 'ready' });
+  useSession.setState({ current: value, validation: undefined, expired: false, step: 'ready' });
 }
 export async function nonce() {
   return (await auth.post<{ nonce: string }>('/nonce')).data.nonce;
@@ -79,7 +84,12 @@ export function recover() {
   staged = undefined;
   changeGrant = undefined;
   vault?.lock();
-  useSession.setState({ step: 'recover', expired: true });
+  useSession.setState({
+    step: 'recover',
+    expired: true,
+    current: undefined,
+    validation: undefined,
+  });
 }
 export async function finishPin(pin: string, confirmation: string) {
   if (!vault) throw Error('Requires iOS');
@@ -143,7 +153,8 @@ let pending: Promise<void> | undefined;
 export function renew(s: Session) {
   if (useSession.getState().expired || current() !== s)
     return Promise.reject(Error('Session unavailable'));
-  if (!pending)
+  if (!pending) {
+    useSession.setState({ validation: 'pending' });
     pending = auth
       .post<Session>(
         '/refresh',
@@ -165,7 +176,7 @@ export function renew(s: Session) {
           }
         }
         if (current() === s && !useSession.getState().expired)
-          useSession.setState({ current: data });
+          useSession.setState({ current: data, validation: undefined });
       })
       .catch((e: unknown) => {
         if (
@@ -174,21 +185,29 @@ export function renew(s: Session) {
           [401, 403].includes(e.response?.status ?? 0)
         )
           expire();
+        else if (current() === s) useSession.setState({ validation: 'failed' });
         throw Error('Session unavailable');
       })
       .finally(() => {
         pending = undefined;
       });
+  }
   return pending;
 }
 function expire() {
   if (vault) recover();
-  else useSession.setState({ expired: true, step: 'login' });
+  else
+    useSession.setState({
+      expired: true,
+      step: 'login',
+      current: undefined,
+      validation: undefined,
+    });
 }
 export async function forget() {
   staged = undefined;
   changeGrant = undefined;
-  useSession.setState({ current: undefined, expired: false, step: 'boot' });
+  useSession.setState({ current: undefined, validation: undefined, expired: false, step: 'boot' });
   try {
     await vault?.clear();
     useSession.setState({ step: 'login' });

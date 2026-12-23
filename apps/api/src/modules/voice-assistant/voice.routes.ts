@@ -4,12 +4,26 @@ import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import { sendError, sendSuccess } from '../../common/responses/api-response';
 import { audioByteLimit, language, types } from './voice.schema';
-import { recognize, localProvider, SpeechFailure, type Provider } from './voice.service';
+import {
+  recognize,
+  localProvider,
+  SpeechFailure,
+  synthesize,
+  type Provider,
+} from './voice.service';
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { files: 1, fields: 1, fieldSize: 16, fileSize: audioByteLimit, parts: 3 },
 }).single('audio');
-export function voiceRouter(provider: Provider = localProvider): Router {
+const speech = z
+  .object({
+    text: z.string().trim().min(1).max(300),
+    language: z.enum(['en', 'ta']),
+    voice: z.enum(['simran', 'narrator']),
+    pace: z.union([z.literal(0.75), z.literal(0.9), z.literal(1), z.literal(1.25)]),
+  })
+  .strict();
+export function voiceRouter(provider: Provider = localProvider, speak = synthesize): Router {
   const router = Router();
   let active = 0;
   const handler: RequestHandler = async (req, res) => {
@@ -64,6 +78,31 @@ export function voiceRouter(provider: Provider = localProvider): Router {
     }
   };
   router.get('/health', handler);
+  router.post('/synthesize', rateLimit({ windowMs: 60000, limit: 10 }), async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const parsed = speech.safeParse(req.body);
+    if (!parsed.success) {
+      sendError(req, res, {
+        statusCode: 400,
+        code: 'INVALID_SPEECH',
+        message: 'Invalid speech request',
+      });
+      return;
+    }
+    const controller = new AbortController();
+    res.once('close', () => controller.abort());
+    try {
+      const data = await speak(parsed.data, controller.signal);
+      if (!res.destroyed) sendSuccess(req, res, data);
+    } catch {
+      if (!res.destroyed)
+        sendError(req, res, {
+          statusCode: 503,
+          code: 'TTS_UNAVAILABLE',
+          message: 'Speech unavailable',
+        });
+    }
+  });
   router.post(
     '/transcribe',
     rateLimit({

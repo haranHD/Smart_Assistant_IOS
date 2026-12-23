@@ -1,22 +1,26 @@
 import io
+import asyncio
+import httpx
+import numpy as np
 import wave
 import time
 from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
-from app import main
+from app import main, saaras
 
 
-def wav(value=0):
+def wav(value=0, seconds=1):
     buf = io.BytesIO()
     with wave.open(buf, "wb") as out:
         out.setparams((1, 2, 16000, 0, "NONE", ""))
-        out.writeframes(value.to_bytes(2, "little") * 16000)
+        out.writeframes(value.to_bytes(2, "little") * 16000 * seconds)
     return buf.getvalue()
 
 
 @pytest.fixture
 def post(monkeypatch):
+    monkeypatch.setattr(main, "PROVIDER", "faster-whisper")
     class Fake:
         def transcribe(self, samples, **options):
             assert options["task"] == "transcribe"
@@ -66,7 +70,108 @@ def test_preview_speech_is_opt_in_and_bounded(monkeypatch):
 def test_timeout(post, monkeypatch):
     monkeypatch.setattr(main, "TIMEOUT", .01)
     monkeypatch.setattr(main, "infer", lambda *_: time.sleep(.1))
-    assert post(wav()).status_code == 504
+    assert post(wav(200)).status_code == 504
+
+
+def test_provider_policy(post, monkeypatch):
+    calls = []
+
+    async def cloud(samples, lang, mode, **kwargs):
+        calls.append((len(samples), lang, mode))
+        return saaras.Result(transcript="meeting", language_code="ta-IN", language_probability=.9)
+
+    monkeypatch.setattr(saaras, "recognize", cloud)
+    monkeypatch.setattr(main, "PROVIDER", "sarvam")
+    monkeypatch.setattr(main, "APPROVED", False)
+    assert post(wav(200)).json()["text"] == "தமிழ்"
+    monkeypatch.setattr(main, "APPROVED", True)
+    local = TestClient(main.app).post("/transcribe", headers={"X-Local-Only": "1"},
+                                      files={"audio": ("a.wav", wav(200))}, data={"language": "ta"})
+    assert local.json()["text"] == "தமிழ்"
+    assert post(wav()).status_code == 422
+    assert post(b"bad").status_code == 415
+    assert post(wav(200), "auto").json()["languageProbability"] == .9
+    for seconds in (30, 59, 60):
+        assert post(wav(200, seconds)).json()["audioDurationSeconds"] == seconds
+    assert post(wav(200, 61)).status_code == 413
+    assert calls == [(16000, "auto", main.MODE)]
+
+
+def test_cloud_failure(post, monkeypatch):
+    async def failure(*args, **kwargs):
+        raise saaras.Unavailable()
+
+    monkeypatch.setattr(main, "PROVIDER", "sarvam")
+    monkeypatch.setattr(main, "APPROVED", True)
+    monkeypatch.setattr(saaras, "recognize", failure)
+    monkeypatch.setattr(main, "FALLBACK", False)
+    assert post(wav(200)).status_code == 503
+    monkeypatch.setattr(main, "FALLBACK", True)
+    assert post(wav(200)).json()["text"] == "தமிழ்"
+
+
+@pytest.mark.parametrize("error,count", [(httpx.ConnectTimeout, 2), (httpx.ReadTimeout, 1)])
+def test_retry(monkeypatch, error, count):
+    monkeypatch.setenv("SARVAM_API_KEY", "test")
+    calls = []
+
+    def respond(req):
+        calls.append(req)
+        raise error("timeout")
+
+    with pytest.raises(saaras.Unavailable):
+        asyncio.run(saaras.recognize(np.ones(100), "ta", "codemix", retries=1,
+                                     transport=httpx.MockTransport(respond)))
+    assert len(calls) == count
+
+
+@pytest.mark.parametrize("language,code,mode", [
+    ("auto", "unknown", "codemix"), ("ta", "ta-IN", "translit"), ("en", "en-IN", "transcribe")
+])
+def test_multipart(monkeypatch, language, code, mode):
+    monkeypatch.setenv("SARVAM_API_KEY", "test")
+
+    def respond(req):
+        assert req.headers["api-subscription-key"] == "test"
+        for token in (code, mode, "saaras:v4", "RIFF"):
+            assert token.encode() in req.content
+        return httpx.Response(200, json={"transcript": "ok", "language_code": None})
+
+    assert asyncio.run(saaras.recognize(np.ones(100), language, mode,
+                       transport=httpx.MockTransport(respond))).transcript == "ok"
+
+
+def test_cancel_cloud(post, monkeypatch):
+    cancelled = []
+
+    async def delayed(*args, **kwargs):
+        try:
+            await asyncio.sleep(5)
+        finally:
+            cancelled.append(True)
+
+    monkeypatch.setattr(main, "PROVIDER", "sarvam")
+    monkeypatch.setattr(main, "APPROVED", True)
+    monkeypatch.setattr(main, "TIMEOUT", .15)
+    monkeypatch.setattr(saaras, "recognize", delayed)
+    assert post(wav(200)).status_code == 504
+    assert cancelled == [True]
+
+
+def test_disconnect(post, monkeypatch):
+    checks = iter([False, True])
+
+    async def disconnected(self):
+        return next(checks)
+
+    async def delayed(*args, **kwargs):
+        await asyncio.sleep(5)
+
+    monkeypatch.setattr(main.Request, "is_disconnected", disconnected)
+    monkeypatch.setattr(main, "PROVIDER", "sarvam")
+    monkeypatch.setattr(main, "APPROVED", True)
+    monkeypatch.setattr(saaras, "recognize", delayed)
+    assert post(wav(200)).status_code == 499
 
 
 @pytest.mark.parametrize("container,codec", [("mp4", "aac"), ("webm", "libopus")])

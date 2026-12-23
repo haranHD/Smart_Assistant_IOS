@@ -4,10 +4,33 @@ import { getLocales } from 'expo-localization';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState, type ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
-import { Platform } from 'react-native';
-import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
+import { Platform, useWindowDimensions } from 'react-native';
+import {
+  SafeAreaInsetsContext,
+  SafeAreaProvider,
+  initialWindowMetrics,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
+import { previewInsets } from '@/theme/previewInsets';
 import { i18n, initializeI18n, resolveInitialLanguage } from '@/localization';
 import { useAppPreferencesStore } from '@/store/useAppPreferencesStore';
+
+function WebSafeArea({ children }: { children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
+  const frame = previewInsets(
+    typeof window !== 'undefined' && window.self !== window.top,
+    width,
+    height,
+  );
+  return (
+    <SafeAreaInsetsContext.Provider
+      value={frame && !insets.top ? { ...insets, top: frame.top } : insets}
+    >
+      {children}
+    </SafeAreaInsetsContext.Provider>
+  );
+}
 
 export function AppProviders({ children }: { children: ReactNode }) {
   const [isReady, setIsReady] = useState(false);
@@ -39,7 +62,13 @@ export function AppProviders({ children }: { children: ReactNode }) {
       <I18nextProvider i18n={i18n}>
         <StatusBar style="dark" />
         <GlassProvider>
-          <Gate>{children}</Gate>
+          {Platform.OS === 'web' ? (
+            <WebSafeArea>
+              <Gate>{children}</Gate>
+            </WebSafeArea>
+          ) : (
+            <Gate>{children}</Gate>
+          )}
         </GlassProvider>
       </I18nextProvider>
     </SafeAreaProvider>

@@ -1,15 +1,15 @@
 import { glass } from '@/theme/glass';
 import { FrostedLayer } from '@/components/ui/GlassSurface';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import {
   AccessibilityInfo,
   Keyboard,
   Platform,
   Pressable,
   StyleSheet,
+  Text,
   View,
   useWindowDimensions,
-  type LayoutRectangle,
 } from 'react-native';
 import { Tabs } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
@@ -18,13 +18,11 @@ import { Bell, CircleCheck, FileText, RefreshCw } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import Animated, {
   Easing,
-  interpolateColor,
   useAnimatedStyle,
   useDerivedValue,
   useReducedMotion,
   useSharedValue,
   withTiming,
-  type SharedValue,
 } from 'react-native-reanimated';
 import { useTabInset } from '@/theme/tabInset';
 import { lightColors as colors } from '@/theme/colors';
@@ -44,45 +42,26 @@ function TabContent({
   tab,
   title,
   fontSize,
-  focused,
-  position,
-  frame,
+  color,
 }: {
   tab: Tab;
   title: string;
   fontSize: number;
-  focused: boolean;
-  position: SharedValue<number>;
-  frame?: LayoutRectangle;
+  color: string;
 }) {
   const Icon = tab.icon;
-  const typography = useTextStyle(focused ? 'navigationActive' : 'navigation', title);
-  // Keep the foreground readable as the tile crosses intermediate tabs.
-  const coverage = useDerivedValue(() => {
-    if (!frame) return focused ? 1 : 0;
-    const distance = Math.abs(position.value - frame.x) / frame.width;
-    return Math.max(0, Math.min(1, (0.7 - distance) / 0.4));
-  });
-  const ink = useAnimatedStyle(() => ({
-    color: interpolateColor(coverage.value, [0, 1], [colors.textPrimary, colors.white]),
-  }));
-  const whiteIcon = useAnimatedStyle(() => ({ opacity: coverage.value }));
+  const typography = useTextStyle('navigation', title);
   return (
     <>
-      <View>
-        <Icon size={22} color={colors.textPrimary} strokeWidth={1.8} />
-        <Animated.View style={[StyleSheet.absoluteFill, whiteIcon]}>
-          <Icon size={22} color={colors.white} strokeWidth={1.8} />
-        </Animated.View>
-      </View>
-      <Animated.Text
-        style={[typography, styles.label, { fontSize }, ink]}
+      <Icon size={22} color={color} strokeWidth={1.8} />
+      <Text
+        style={[typography, styles.label, { fontSize, color }]}
         numberOfLines={1}
         maxFontSizeMultiplier={1.5}
         adjustsFontSizeToFit
       >
         {title}
-      </Animated.Text>
+      </Text>
     </>
   );
 }
@@ -91,14 +70,10 @@ function FloatingBar({ state, emitter, navigateToTab, insets }: BottomTabBarProp
   const { t } = useTranslation();
   const bottom = Math.max(8, useTabInset(insets.bottom));
   const side = 12 + Math.max(insets.left, insets.right);
-  const { width, fontScale } = useWindowDimensions();
-  const [frames, setFrames] = useState<Record<string, LayoutRectangle>>({});
-  const active = state.routes[state.index]!.key;
-  const target = frames[active];
-  // Seed the initial frame for deep links before native layout measurements arrive.
-  const itemWidth = (width - 2 * (side + inset)) / tabs.length;
-  const position = useSharedValue(state.index * itemWidth);
-  const previous = useRef<{ key: string; frame: LayoutRectangle } | null>(null);
+  const { width, fontScale, scale } = useWindowDimensions();
+  const [rowWidth, setRowWidth] = useState(0);
+  const itemWidth = (rowWidth || width - 2 * (side + inset)) / state.routes.length;
+  const position = useSharedValue(state.index);
   const [reduce, setReduce] = useState(useReducedMotion());
   const [keyboard, setKeyboard] = useState(Keyboard.isVisible());
 
@@ -120,42 +95,51 @@ function FloatingBar({ state, emitter, navigateToTab, insets }: BottomTabBarProp
   }, []);
 
   useLayoutEffect(() => {
-    if (!target) return;
-    const last = previous.current;
-    // Reanimated retargets from the current presentation value. Snap on layout changes.
-    const slide =
-      !reduce &&
-      !keyboard &&
-      last &&
-      last.key !== active &&
-      Math.abs(last.frame.width - target.width) < 1;
-    position.value = slide
-      ? withTiming(target.x, { duration: 275, easing: Easing.inOut(Easing.cubic) })
-      : target.x;
-    previous.current = { key: active, frame: target };
-  }, [active, target, position, reduce, keyboard]);
-  const translation = useAnimatedStyle(() => ({ transform: [{ translateX: position.value }] }));
+    position.value =
+      reduce || keyboard
+        ? state.index
+        : withTiming(state.index, { duration: 275, easing: Easing.inOut(Easing.cubic) });
+  }, [state.index, position, reduce, keyboard]);
+
+  // Move the clip and its contents in opposite directions. Both copies of the
+  // labels stay aligned, with white ink only where the blue tile covers them.
+  const x = useDerivedValue(() => Math.round(position.value * itemWidth * scale) / scale);
+  const slide = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  const counterSlide = useAnimatedStyle(() => ({ transform: [{ translateX: -x.value }] }));
   const compact =
     !textStyle('navigationActive', t('tabs.reminder'), true).fontFamily &&
     itemWidth - 10 < 110 * fontScale;
   const fontSize = itemWidth - 10 < 76 * fontScale ? 11 : 12;
 
   if (keyboard) return null;
+  const items = state.routes.map((route) => {
+    const tab = tabs.find((item) => item.name === route.name)!;
+    const title = t('tabs.' + tab.key);
+    return {
+      route,
+      title,
+      content: {
+        tab,
+        fontSize,
+        title: compact && tab.key === 'reminder' ? t('tabs.reminderCompact') : title,
+      },
+    };
+  });
   return (
     <View
       style={{ backgroundColor: colors.background, paddingBottom: bottom, paddingHorizontal: side }}
     >
       <View style={styles.panel}>
         <FrostedLayer kind="panel" radius={22} />
-        <View role="tablist" style={styles.row}>
-          <Animated.View
-            pointerEvents="none"
-            testID="tab-highlight"
-            style={[styles.tile, { width: target?.width ?? itemWidth }, translation]}
-          />
-          {state.routes.map((route, index) => {
-            const tab = tabs.find((item) => item.name === route.name)!;
-            const title = t('tabs.' + tab.key);
+        <View
+          role="tablist"
+          style={styles.row}
+          onLayout={({ nativeEvent }) => {
+            const measured = nativeEvent.layout.width;
+            if (measured > 0) setRowWidth(measured);
+          }}
+        >
+          {items.map(({ route, title, content }, index) => {
             const focused = index === state.index;
             return (
               <Pressable
@@ -164,15 +148,6 @@ function FloatingBar({ state, emitter, navigateToTab, insets }: BottomTabBarProp
                 accessibilityLabel={title}
                 aria-selected={focused}
                 accessibilityState={{ selected: focused }}
-                onLayout={({ nativeEvent: { layout } }) => {
-                  if (layout.width > 0)
-                    setFrames((old) => {
-                      const prior = old[route.key];
-                      return prior?.x === layout.x && prior.width === layout.width
-                        ? old
-                        : { ...old, [route.key]: layout };
-                    });
-                }}
                 onPress={() => {
                   const event = emitter.emit({
                     type: 'tabPress',
@@ -187,17 +162,28 @@ function FloatingBar({ state, emitter, navigateToTab, insets }: BottomTabBarProp
                 onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
                 style={styles.item}
               >
-                <TabContent
-                  tab={tab}
-                  title={compact && tab.key === 'reminder' ? t('tabs.reminderCompact') : title}
-                  fontSize={fontSize}
-                  focused={focused}
-                  frame={frames[route.key]}
-                  position={position}
-                />
+                <TabContent {...content} color={colors.textPrimary} />
               </Pressable>
             );
           })}
+          <Animated.View
+            pointerEvents="none"
+            accessible={false}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            aria-hidden
+            testID="tab-highlight"
+            style={[styles.tile, { width: itemWidth }, slide]}
+          >
+            <Animated.View style={[styles.row, { width: itemWidth * items.length }, counterSlide]}>
+              {items.map(({ route, content }) => (
+                <View key={route.key} style={styles.item}>
+                  <TabContent {...content} color={colors.white} />
+                </View>
+              ))}
+            </Animated.View>
+            <View style={styles.rim} />
+          </Animated.View>
         </View>
       </View>
     </View>
@@ -224,7 +210,7 @@ const styles = StyleSheet.create({
     borderRadius: 23,
     ...Platform.select({
       // A shape shadow avoids deriving the shadow from translucent child pixels.
-      ios: { boxShadow: '0px 3px 10px rgba(37,60,80,0.12)' },
+      ios: { boxShadow: '0px 3px 10px ' + glass.tabShadow },
       default: {
         shadowColor: colors.textPrimary,
         shadowOffset: { width: 0, height: 3 },
@@ -241,10 +227,15 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     borderRadius: 16,
+    overflow: 'hidden',
+    backgroundColor: colors.primaryPressed,
+  },
+  rim: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: colors.primary,
+    borderColor: colors.primaryPressed,
     borderTopColor: glass.buttonRim,
-    backgroundColor: colors.primary,
   },
   item: {
     flex: 1,

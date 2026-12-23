@@ -29,7 +29,7 @@ export function AppText({
   const colorMap: Record<NonNullable<AppTextProps['tone']>, string> = {
     primary: colors.textPrimary,
     secondary: colors.textSecondary,
-    accent: colors.accent,
+    accent: colors.primaryPressed,
     success: colors.successText,
     warning: colors.warningText,
     error: colors.errorText,

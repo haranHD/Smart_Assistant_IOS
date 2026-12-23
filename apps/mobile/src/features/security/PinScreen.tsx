@@ -1,3 +1,4 @@
+import { lightColors } from '@/theme/colors';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -121,7 +122,7 @@ export function PinScreen({ mode }: { mode: Mode }) {
     } else setDigits(next);
   }
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#EFF4F8' }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: lightColors.background }}>
       <ScrollView
         contentContainerStyle={{
           flexGrow: 1,
@@ -134,19 +135,19 @@ export function PinScreen({ mode }: { mode: Mode }) {
           style={{
             width: '100%',
             maxWidth: 360,
-            backgroundColor: '#FFFFFFED',
+            backgroundColor: lightColors.authCard,
             borderRadius: 26,
             padding: 16,
             alignItems: 'center',
             gap: 14,
             borderWidth: 1,
-            borderColor: '#D9E3EC',
+            borderColor: lightColors.border,
           }}
         >
-          <LockKeyhole color="#466A84" size={34} />
+          <LockKeyhole color={lightColors.primary} size={34} />
           <Text
             accessibilityRole="header"
-            style={{ textAlign: 'center', color: '#253C50', fontSize: 21, fontWeight: '600' }}
+            style={{ textAlign: 'center', color: lightColors.textPrimary, fontSize: 21, fontWeight: '600' }}
           >
             {label(stage)}
           </Text>
@@ -165,18 +166,18 @@ export function PinScreen({ mode }: { mode: Mode }) {
                   height: 14,
                   borderRadius: 7,
                   borderWidth: 1,
-                  borderColor: '#466A84',
-                  backgroundColor: i < digits.length ? '#466A84' : '#FFFFFF',
+                  borderColor: lightColors.primary,
+                  backgroundColor: i < digits.length ? lightColors.primary : lightColors.white,
                 }}
               />
             ))}
           </View>
           {busy ? (
-            <ActivityIndicator color="#466A84" />
+            <ActivityIndicator color={lightColors.primary} />
           ) : (
             <Text
               accessibilityLiveRegion="polite"
-              style={{ color: '#923B40', textAlign: 'center' }}
+              style={{ color: lightColors.authError, textAlign: 'center' }}
             >
               {blocked
                 ? label('blocked')
@@ -212,14 +213,14 @@ export function PinScreen({ mode }: { mode: Mode }) {
                     alignItems: 'center',
                     justifyContent: 'center',
                     borderRadius: 18,
-                    backgroundColor: pressed ? '#D9E3EC' : '#F6F9FC',
+                    backgroundColor: pressed ? lightColors.border : lightColors.surfaceSecondary,
                     opacity: disabled ? 0.5 : 1,
                   })}
                 >
                   {k === 'back' ? (
-                    <Delete color="#253C50" />
+                    <Delete color={lightColors.textPrimary} />
                   ) : (
-                    <Text style={{ fontSize: 25, color: '#253C50' }}>{k}</Text>
+                    <Text style={{ fontSize: 25, color: lightColors.textPrimary }}>{k}</Text>
                   )}
                 </Pressable>
               ) : (
@@ -234,7 +235,7 @@ export function PinScreen({ mode }: { mode: Mode }) {
               onPress={recover}
               style={{ padding: 14 }}
             >
-              <Text style={{ color: '#466A84' }}>{label('forgot')}</Text>
+              <Text style={{ color: lightColors.primary }}>{label('forgot')}</Text>
             </Pressable>
           ) : null}
           {mode !== 'unlock' ? (
@@ -252,7 +253,7 @@ export function PinScreen({ mode }: { mode: Mode }) {
                 }
               }}
             >
-              <Text style={{ color: '#466A84' }}>{label('cancel')}</Text>
+              <Text style={{ color: lightColors.primary }}>{label('cancel')}</Text>
             </Pressable>
           ) : null}
         </View>

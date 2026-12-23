@@ -34,7 +34,8 @@ if __name__ == "__main__":
             if row["consent"] != "yes" or not path.is_relative_to(root):
                 raise ValueError("Require consent and a local sample")
             with path.open("rb") as clip:
-                result = httpx.post(url, files={"audio": clip}, data={"language": row["language"]},
+                result = httpx.post(url, headers={"X-Local-Only": "1"},
+                                    files={"audio": clip}, data={"language": row["language"]},
                                     timeout=100, trust_env=False).raise_for_status().json()
             ref, hyp = normalize(row["reference"]), normalize(result["text"])
             groups[row["group"]].append((distance(ref.split(), hyp.split()), len(ref.split()),

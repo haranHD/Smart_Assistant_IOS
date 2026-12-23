@@ -3,9 +3,14 @@ import { db, key, literalSearch, page, scope } from './repository';
 import { resource } from './controller';
 import { base } from './schema';
 const pin = z.strictObject({ isPinned: z.boolean() });
+export const note = z.strictObject({
+  ...base,
+  content: z.string().max(100000),
+  isPinned: z.boolean().optional(),
+});
 resource(
   '/notes',
-  z.strictObject({ ...base, content: z.string().max(100000), isPinned: z.boolean().optional() }),
+  note,
   pin,
   {
     list: (q) => {

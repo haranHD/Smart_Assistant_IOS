@@ -5,17 +5,18 @@ const messages = {
     'Apple sign-in requires an HTTPS API. Ask the developer to update the server address.',
     'ஆப்பிள் உள்நுழைவுக்கு HTTPS சேவையக முகவரி தேவை.',
   ],
+  timeout: ['Sign-in timed out. Please try again.', 'உள்நுழைவுக்கான நேரம் முடிந்தது. மீண்டும் முயலவும்.'],
   offline: [
-    'Cannot reach the sign-in server. Check Wi-Fi and the server certificate.',
-    'உள்நுழைவு சேவையகத்தை அணுக முடியவில்லை. வைஃபை இணைப்பையும் சான்றிதழையும் சரிபார்க்கவும்.',
+    'Can’t reach the sign-in service. Please try again.',
+    'உள்நுழைவு சேவையை அணுக முடியவில்லை. மீண்டும் முயலவும்.',
   ],
   denied: [
     'This device is not allowed by the test server. Check its Wi-Fi address.',
     'இந்தச் சாதனத்திற்கு அனுமதி இல்லை. வைஃபை முகவரியைச் சரிபார்க்கவும்.',
   ],
   unavailable: [
-    'Sign-in service unavailable. Check the API, Apple configuration and database.',
-    'உள்நுழைவு சேவை கிடைக்கவில்லை. சேவையக அமைப்பைச் சரிபார்க்கவும்.',
+    'Sign-in is temporarily unavailable. Please try again shortly.',
+    'உள்நுழைவு சேவை கிடைக்கவில்லை. சிறிது நேரம் கழித்து முயலவும்.',
   ],
   rejected: [
     'Apple verification failed. Try again with the same Apple account.',
@@ -30,6 +31,7 @@ const messages = {
 export function signInError(error: unknown) {
   if (error instanceof Error && error.message === 'HTTPS required') return 'https';
   if (isAxiosError(error)) {
+    if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') return 'timeout';
     switch (error.response?.status) {
       case undefined:
         return 'offline';
@@ -39,12 +41,18 @@ export function signInError(error: unknown) {
         return 'rejected';
       case 429:
         return 'limit';
+      case 500:
       case 503:
         return 'unavailable';
     }
   }
   return 'fallback';
 }
-export function signInMessage(kind: keyof typeof messages, ta: boolean) {
+export function signInMessage(kind: keyof typeof messages, ta: boolean, localWeb = false) {
+  if (localWeb && kind === 'offline') {
+    return ta
+      ? 'சோதனைச் சேவையகத்தை அணுக முடியவில்லை. திட்டக் கோப்பகத்தில் pnpm.cmd web:test-api இயக்கி, சாளரத்தைத் திறந்து வைத்திருக்கவும். குறியீட்டை மீண்டும் ஒட்டவும்.'
+      : 'Cannot reach the local test server. Run pnpm.cmd web:test-api from the project folder, keep it running, then paste the code again.';
+  }
   return messages[kind][ta ? 1 : 0];
 }

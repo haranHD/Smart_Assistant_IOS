@@ -30,7 +30,7 @@ export function useSavePopup() {
         paddingVertical: spacing.sm,
       }}
     >
-      <AppText accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ color: '#fff' }}>
+      <AppText accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ color: lightColors.white }}>
         {t(key)}
       </AppText>
     </View>

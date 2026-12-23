@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Prisma } from '@prisma/client';
 import { db, page, search, scope } from './repository';
 import { resource, route } from './controller';
 import { id, query, status, task } from './schema';
@@ -19,7 +20,7 @@ export const timezone = z
     }
   });
 const date = z.iso.date().transform((v) => new Date(v));
-const repeat = task.extend({
+export const repeat = task.extend({
   frequency: z.enum(['DAILY', 'WEEKLY', 'MONTHLY', 'CUSTOM']).optional(),
   interval: z.number().int().min(1).max(365).optional(),
   weekdays: z.array(z.number().int().min(0).max(6)).max(7).optional(),
@@ -31,6 +32,25 @@ const repeat = task.extend({
 function checkDates(start: Date, end?: Date | null) {
   if (end && end < start)
     throw new z.ZodError([{ code: 'custom', path: ['endDate'], message: 'End before start' }]);
+}
+export async function createRule(tx: Prisma.TransactionClient, data: z.infer<typeof repeat>) {
+  const now = new Date();
+  const zone = data.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const startDate = data.startDate ?? new Date(localDay(now, zone));
+  checkDates(startDate, data.endDate);
+  const frequency = data.frequency ?? 'DAILY';
+  const continuous =
+    frequency === 'DAILY' &&
+    !data.startDate &&
+    !data.endDate &&
+    !data.scheduledTime &&
+    (data.interval ?? 1) === 1;
+  const rule = await tx.recurringTask.create({
+    data: { ...data, ...scope, timezone: zone, frequency, startDate, continuous },
+  });
+  const slot = currentSlot(rule, undefined, now);
+  if (slot) await tx.recurringTaskOccurrence.create({ data: slot });
+  return rule;
 }
 const path = '/repetitive-tasks';
 resource(path, repeat, z.strictObject({ isPaused: z.boolean() }), {
@@ -50,26 +70,7 @@ resource(path, repeat, z.strictObject({ isPaused: z.boolean() }), {
       },
     }),
   get: (id) => db.recurringTask.findUniqueOrThrow({ where: activeRule(id) }),
-  create: (data) =>
-    db.$transaction(async (tx) => {
-      const now = new Date();
-      const zone = data.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
-      const startDate = data.startDate ?? new Date(localDay(now, zone));
-      checkDates(startDate, data.endDate);
-      const frequency = data.frequency ?? 'DAILY';
-      const continuous =
-        frequency === 'DAILY' &&
-        !data.startDate &&
-        !data.endDate &&
-        !data.scheduledTime &&
-        (data.interval ?? 1) === 1;
-      const rule = await tx.recurringTask.create({
-        data: { ...data, ...scope, timezone: zone, frequency, startDate, continuous },
-      });
-      const slot = currentSlot(rule, undefined, now);
-      if (slot) await tx.recurringTaskOccurrence.create({ data: slot });
-      return rule;
-    }),
+  create: (data) => db.$transaction((tx) => createRule(tx, data)),
   update: (id, data) =>
     db.$transaction(async (tx) => {
       const old = await lockRule(tx, id);

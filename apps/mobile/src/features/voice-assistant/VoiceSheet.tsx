@@ -1,3 +1,5 @@
+import { useProtectedVisible } from '../lifecycle/visibility';
+import { PermissionSettings } from '../lifecycle/States';
 import { preview } from '@/config/preview';
 import { neuralReplay, pair, paired, unpair } from './previewSpeech';
 import { glass } from '@/theme/glass';
@@ -16,20 +18,27 @@ import {
 import { ModalSafeArea } from '@/components/layout/ModalSafeArea';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useIsFocused } from 'expo-router';
+import { useReducedMotion } from 'react-native-reanimated';
+import { Listening, Pulse } from './Listening';
+import { limitMs } from './meter';
 import { Mic, Square } from 'lucide-react-native';
 import {
   RecordingPresets,
   useAudioRecorder,
-  useAudioRecorderState,
+  getRecordingPermissionsAsync,
   requestRecordingPermissionsAsync,
   setAudioModeAsync,
 } from 'expo-audio';
 import { useTranslation } from 'react-i18next';
 import { AppText, AppButton, AppTextInput } from '@/components/ui';
 import { ScreenColors, spacing, taskColors as c } from '@/theme';
-import { ApiClientError } from '@/services/api/client';
+import { ApiClientError, apiClient } from '@/services/api/client';
+import { current, useSession } from '@/services/api/session';
+import { randomUUID } from 'expo-crypto';
+import { commandMode, usableTranscript, label, reply, type Answer } from './commandReply';
 import { cleanup, upload, useVoicePrefs, output } from './services';
 import { playTamilReview } from './tamilReview';
+import { playBulbul, usesBulbul } from './bulbul';
 import {
   playbackParts,
   playbackEvents,
@@ -38,38 +47,49 @@ import {
   type Phase,
 } from './logic';
 
-import { saveCommand, taskIntent, voiceTask } from './task';
 import { tanglish } from './tanglish';
 import { preparedRecording } from './recording';
 
 export function VoiceSheet({
+  globalCommand,
+  refresh,
   task,
-  saveTask,
   close,
   apply,
 }: {
+  globalCommand?: boolean;
+  refresh?: () => Promise<void>;
   task?: boolean;
-  saveTask?: (title: string, description: string) => Promise<boolean>;
   close: () => void;
   apply: (field: 'title' | 'description', value: string) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const tr = (key: string) => t('voice.' + key);
   const prefs = useVoicePrefs((s) => s.value);
   const [phase, set] = useState<Phase>('idle');
+  const visible = useProtectedVisible();
   const [message, notice] = useState('');
   const [linked, link] = useState(() => !preview || paired());
   const [code, setCode] = useState('');
   const [text, change] = useState('');
-  const [customTitle, setCustomTitle] = useState<string>();
   const [saving, setSaving] = useState(false);
+  const [answer, setAnswer] = useState<Answer>();
+  const requestId = useRef('');
+  const sessionId = useRef(current()?.sessionId);
+  const valid = () =>
+    current()?.sessionId === sessionId.current && useSession.getState().step === 'ready';
+  const lang = i18n.language.startsWith('ta') ? 'ta' : 'en';
+  const commands = commandMode(globalCommand, preview);
   const submitting = useRef(false);
-  const typed = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const draft = task ? voiceTask(text) : undefined;
-  const intent = saveTask ? taskIntent(text) : undefined;
-  const title = customTitle ?? (intent === 'reviewTask' ? (draft?.title ?? '') : '');
   const recorder = useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true });
-  const state = useAudioRecorderState(recorder, 200);
+  const reduced = useReducedMotion();
+  const [expired, setExpired] = useState(false);
+  useEffect(() => {
+    setExpired(false);
+    if (answer?.state !== 'saved' && answer?.state !== 'confirm') return;
+    const timer = setTimeout(() => setExpired(true), 120000);
+    return () => clearTimeout(timer);
+  }, [answer]);
   const focused = useIsFocused();
   const review = useRef<AbortController | null>(null);
   const session = useRef({
@@ -80,7 +100,6 @@ export function VoiceSheet({
     request: new AbortController(),
   }).current;
   const cancel = useCallback(async () => {
-    clearTimeout(typed.current);
     session.generation++;
     session.request.abort();
     review.current?.abort();
@@ -96,15 +115,27 @@ export function VoiceSheet({
     void cancel().finally(close);
   }, [cancel, close]);
   useEffect(() => {
+    if (!commands) return;
+    return useSession.subscribe((state) => {
+      if (state.step !== 'ready' || state.current?.sessionId !== sessionId.current) dismiss();
+    });
+  }, [commands, dismiss]);
+  useEffect(() => {
     if (!focused) {
       dismiss();
       return;
     }
     const sub = AppState.addEventListener('change', (s) => {
       if (s === 'background') dismiss();
+      else if (s === 'inactive' && review.current) {
+        session.generation++;
+        review.current.abort();
+        review.current = null;
+        set('ready');
+      }
     });
     return () => sub.remove();
-  }, [dismiss, focused]);
+  }, [dismiss, focused, session]);
   useEffect(
     () => () => {
       void cancel();
@@ -113,15 +144,19 @@ export function VoiceSheet({
   );
   async function start() {
     if (!linked || session.locked || session.recording || submitting.current) return;
-    clearTimeout(typed.current);
     session.locked = true;
     const id = ++session.generation;
+    setAnswer(undefined);
+    if (commands) change('');
     notice('');
     set('permission');
     try {
       await output.stop();
       if (id !== session.generation) return;
-      const permission = await requestRecordingPermissionsAsync();
+      let permission = Platform.OS === 'ios' ? await getRecordingPermissionsAsync() : undefined;
+      if (id !== session.generation) return;
+      if (!permission || (!permission.granted && permission.canAskAgain))
+        permission = await requestRecordingPermissionsAsync();
       const next = phaseAfterPermission(permission.granted, id !== session.generation);
       if (next === 'cancelled') return;
       if (next === 'error') {
@@ -151,45 +186,63 @@ export function VoiceSheet({
       recorder.record();
       session.started = Date.now();
       set('recording');
-    } catch {
+    } catch (error) {
       if (id === session.generation) {
         await cancel();
-        notice('recordFailed');
+        notice(
+          (error as { name?: string })?.name === 'NotAllowedError' ? 'denied' : 'recordFailed',
+        );
         set('error');
       }
     } finally {
       session.locked = false;
     }
   }
-  async function submitTask(name: string, description: string) {
-    if (!saveTask || submitting.current || !name.trim() || description.length > 10000) return;
-    clearTimeout(typed.current);
+  async function runCommand(action: 'run' | 'confirm' | 'undo', input?: string) {
+    if (!commands || !valid() || submitting.current) return;
+    if (action === 'undo' && phase === 'speaking') {
+      session.generation++;
+      review.current?.abort();
+      void output.stop().catch(() => {});
+      set('ready');
+    }
+    const generation = session.generation;
+    const controller = session.request;
+    if (controller.signal.aborted) return;
     submitting.current = true;
     setSaving(true);
-    const generation = session.generation;
     try {
-      const ok = await saveTask(name.trim(), description).catch(() => false);
-      if (generation !== session.generation) return;
-      if (ok) close();
-      else notice('taskFailed');
+      if (action === 'run') requestId.current = randomUUID();
+      const body = {
+        action,
+        requestId: requestId.current,
+        ...(action === 'run'
+          ? {
+              text: input,
+              timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata',
+            }
+          : {}),
+      };
+      const res = await apiClient.post<{ data: Answer }>('/api/v1/voice/command', body, {
+        signal: controller.signal,
+        timeout: 15000,
+      });
+      if (!valid() || generation !== session.generation || controller.signal.aborted) return;
+      const result = res.data.data;
+      setAnswer(result);
+      set('ready');
+      if (['saved', 'deleted', 'undone', 'updated'].includes(result.state))
+        void refresh?.().catch(() => {});
+      if (prefs.enabled) void speak(reply(result, prefs.output), false, true);
+    } catch {
+      if (valid() && generation === session.generation && !controller.signal.aborted) {
+        setAnswer({ state: 'clarify', reason: 'failed', intent: 'UNKNOWN_INTENT' });
+        set('error');
+      }
     } finally {
       submitting.current = false;
       setSaving(false);
     }
-  }
-  function editTranscript(value: string) {
-    change(value);
-    clearTimeout(typed.current);
-    if (!saveTask || submitting.current) return;
-    const command = saveCommand(value);
-    // Keyboard dictation can deliver partial phrases before the user finishes.
-    if (!command) return;
-    const id = session.generation;
-    typed.current = setTimeout(() => {
-      if (id !== session.generation || session.recording || session.locked) return;
-      change(command.description);
-      void submitTask(customTitle?.trim() || command.title, command.description);
-    }, 1800);
   }
   async function finish() {
     const recording = session.recording;
@@ -207,32 +260,20 @@ export function VoiceSheet({
         return upload(uri, prefs.input, session.request.signal);
       });
       if (response && id === session.generation) {
-        const transcript = prefs.input === 'ta' ? tanglish(response.text) : response.text;
-        const command = saveTask && saveCommand(transcript, text);
-        if (command) {
-          const name =
-            command.description === text.trim() && customTitle?.trim()
-              ? customTitle
-              : command.title;
-          change(command.description);
-          setCustomTitle(name);
-          set('ready');
-          await submitTask(name, command.description);
+        if (commands) {
+          change(response.text);
+          if (!usableTranscript(response.text, response.languageProbability)) {
+            setAnswer({ state: 'clarify', intent: 'UNKNOWN_INTENT' });
+            set('ready');
+            if (prefs.enabled) void speak(label('unclear', prefs.output), false, true);
+          } else await runCommand('run', response.text);
           return;
         }
-        setCustomTitle(undefined);
+        const transcript = prefs.input === 'ta' ? tanglish(response.text) : response.text;
         change(transcript);
         set('ready');
         if (prefs.enabled) {
-          const reply = saveTask ? taskIntent(transcript) : 'transcriptReady';
-          void speak(
-            t('voice.' + reply, {
-              lng: prefs.output,
-              title: saveTask ? voiceTask(transcript).title : '',
-            }),
-            true,
-            !!saveTask,
-          );
+          void speak(t('voice.transcriptReady', { lng: prefs.output }), true);
         }
       }
     } catch (e) {
@@ -249,24 +290,16 @@ export function VoiceSheet({
   }
   useEffect(() => {
     if (phase !== 'recording') return;
-    const timer = setTimeout(() => void finish(), 59000);
+    const timer = setTimeout(() => void finish(), limitMs);
     return () => clearTimeout(timer);
   }, [phase]);
-  useEffect(() => {
-    if (
-      phase === 'recording' &&
-      Date.now() - session.started > 300 &&
-      state.durationMillis > 0 &&
-      !state.isRecording &&
-      session.recording
-    ) {
-      void cancel();
-      notice('recordFailed');
-      set('error');
-    }
-  }, [phase, state.durationMillis, state.isRecording, cancel, session]);
+  const interrupt = useCallback(() => {
+    if (!session.recording) return;
+    void cancel();
+    notice('recordFailed');
+    set('error');
+  }, [cancel, session]);
   async function speak(utterance = text, confirmation = false, contextual = false) {
-    clearTimeout(typed.current);
     const id = ++session.generation;
     set('speaking');
     notice('');
@@ -287,6 +320,14 @@ export function VoiceSheet({
       return;
     }
     if (id !== session.generation) return;
+    if (usesBulbul(prefs)) {
+      const controller = new AbortController();
+      review.current = controller;
+      const played = await playBulbul(utterance, prefs, controller.signal);
+      if (review.current === controller) review.current = null;
+      if (id !== session.generation) return;
+      if (played) return events.done();
+    }
     const choice = prefs.confirmation ?? 'valluvar';
     const replay =
       (!confirmation || contextual) &&
@@ -356,7 +397,12 @@ export function VoiceSheet({
   const speaking = phase === 'speaking';
   const available = !busy && !recording && !speaking;
   return (
-    <Modal visible transparent animationType="none" onRequestClose={dismiss}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType={reduced ? 'none' : 'fade'}
+      onRequestClose={dismiss}
+    >
       <ModalSafeArea>
         <ScreenColors.Provider value={c}>
           <SafeAreaView
@@ -387,7 +433,40 @@ export function VoiceSheet({
                   contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}
                 >
                   <AppText variant="sectionHeading">{tr('modalTitle')}</AppText>
-                  {saveTask && <AppText variant="caption">{tr('saveHint')}</AppText>}
+                  {saving && commands && <AppText>{label('executing', lang)}</AppText>}
+                  {answer && !saving && (
+                    <View
+                      style={{
+                        gap: 10,
+                        borderRadius: 18,
+                        padding: 14,
+                        backgroundColor:
+                          answer.reason === 'failed'
+                            ? c.errorBackground
+                            : answer.state === 'clarify' || answer.state === 'confirm'
+                              ? c.warningBackground
+                              : answer.state === 'results'
+                                ? c.settingsTint
+                                : c.successBackground,
+                      }}
+                    >
+                      <AppText accessibilityLiveRegion="polite">{reply(answer, lang)}</AppText>
+                      {expired && <AppText variant="caption">{label('expired', lang)}</AppText>}
+                      {(available || speaking) && !expired && answer.state === 'saved' && (
+                        <AppButton
+                          variant="secondary"
+                          title={label('undo', lang)}
+                          onPress={() => void runCommand('undo')}
+                        />
+                      )}
+                      {available && !expired && answer.state === 'confirm' && (
+                        <AppButton
+                          title={label('remove', lang)}
+                          onPress={() => void runCommand('confirm')}
+                        />
+                      )}
+                    </View>
+                  )}
                   <AppText variant="caption">
                     {tr('input')} · {tr(prefs.input === 'ta' ? 'tanglish' : prefs.input)}
                   </AppText>
@@ -426,42 +505,44 @@ export function VoiceSheet({
                         onPress={() => void (recording ? finish() : start())}
                         style={({ pressed }) => ({
                           alignSelf: 'center',
+                          marginVertical: 12,
                           width: 84,
                           height: 84,
                           borderRadius: 42,
                           alignItems: 'center',
                           justifyContent: 'center',
                           backgroundColor: recording
-                            ? c.success
+                            ? c.primaryPressed
                             : pressed
                               ? c.primaryPressed
                               : c.primary,
                         })}
                       >
+                        {recording && <Pulse />}
                         {recording ? (
-                          <Square color="white" fill="white" />
+                          <Square color={c.white} fill={c.white} />
                         ) : (
-                          <Mic color="white" size={32} />
+                          <Mic color={c.white} size={32} />
                         )}
                       </Pressable>
                     )
                   )}
                   <AppText accessibilityLiveRegion="polite" style={{ textAlign: 'center' }}>
-                    {tr(phase)}
-                    {recording ? ' · ' + Math.floor(state.durationMillis / 1000) + ' / 60 s' : ''}
+                    {saving
+                      ? ''
+                      : answer && phase === 'ready'
+                        ? label(answer.state, lang)
+                        : tr(phase)}
                   </AppText>
-                  {recording && typeof state.metering === 'number' && (
-                    <View style={{ height: 6, backgroundColor: c.track }}>
-                      <View
-                        style={{
-                          height: 6,
-                          backgroundColor: c.success,
-                          width: `${Math.max(0, Math.min(100, ((state.metering + 60) * 100) / 60))}%`,
-                        }}
-                      />
-                    </View>
+                  {recording && (
+                    <Listening
+                      recorder={recorder}
+                      started={session.started}
+                      interrupt={interrupt}
+                    />
                   )}
                   {message !== '' && <AppText tone="error">{tr(message)}</AppText>}
+                  {message === 'denied' && <PermissionSettings feature="microphone" />}
                   {preview && linked && available ? (
                     <AppButton
                       variant="ghost"
@@ -477,9 +558,9 @@ export function VoiceSheet({
                       placeholder={preview ? tr('dictate') : undefined}
                       accessibilityLabel={tr('ready')}
                       multiline
-                      editable={available}
+                      editable={available && (!commands || answer?.state === 'clarify')}
                       value={text}
-                      onChangeText={editTranscript}
+                      onChangeText={change}
                       style={{ minHeight: 100 }}
                     />
                   )}
@@ -500,34 +581,10 @@ export function VoiceSheet({
                         <AppButton
                           variant="secondary"
                           title={tr('speak')}
-                          onPress={() => void speak()}
+                          onPress={() => void speak(answer ? reply(answer, prefs.output) : text)}
                         />
                       )}
-                      {draft && saveTask ? (
-                        <>
-                          {intent && intent !== 'reviewTask' && (
-                            <AppText tone="warning" accessibilityLiveRegion="polite">
-                              {tr(intent)}
-                            </AppText>
-                          )}
-                          <AppText>{tr('taskTitle')}</AppText>
-                          <AppTextInput
-                            accessibilityLabel={tr('taskTitle')}
-                            value={title}
-                            maxLength={255}
-                            onChangeText={(value) => {
-                              clearTimeout(typed.current);
-                              setCustomTitle(value);
-                            }}
-                          />
-                          <AppButton
-                            title={tr('saveTask')}
-                            disabled={!title.trim() || draft.description.length > 10000}
-                            onPress={() => void submitTask(title, draft.description)}
-                          />
-                        </>
-                      ) : null}
-                      {!saveTask &&
+                      {(!commands || answer?.state === 'clarify') &&
                         (task
                           ? (['description'] as const)
                           : (['title', 'description'] as const)

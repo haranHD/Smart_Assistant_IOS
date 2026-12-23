@@ -1,3 +1,5 @@
+import { lightColors } from '@/theme/colors';
+import { RequestFailure, Skeleton } from '../lifecycle/States';
 import { PopupContext, useSavePopup } from '@/components/ui/SavePopup';
 import { GlassSurface, Reflection } from '@/components/ui/GlassSurface';
 import { Children, type ReactNode } from 'react';
@@ -6,7 +8,7 @@ import { View, Pressable, ActivityIndicator, StyleSheet, ScrollView, Platform } 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Check, ChevronRight, type LucideIcon } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { AppText, AppButton } from '@/components/ui';
+import { AppText } from '@/components/ui';
 import { useAppTheme } from '@/theme';
 export function Page({ title, children }: { title: string; children: ReactNode }) {
   const { t } = useTranslation();
@@ -155,17 +157,18 @@ export function Row({
 export function Loading({
   query,
 }: {
-  query: { isPending: boolean; isError: boolean; refetch: () => unknown };
+  query: {
+    isPending: boolean;
+    isError: boolean;
+    error?: unknown;
+    isFetching?: boolean;
+    refetch: () => unknown;
+  };
 }) {
-  const { t } = useTranslation();
   return query.isPending ? (
-    <ActivityIndicator />
+    <Skeleton kind="settings" />
   ) : query.isError ? (
-    <AppButton
-      title={t('planner.retry')}
-      variant="secondary"
-      onPress={() => void query.refetch()}
-    />
+    <RequestFailure error={query.error} retry={query.refetch} busy={query.isFetching} />
   ) : null;
 }
 export function Result({
@@ -175,7 +178,7 @@ export function Result({
 }) {
   const { t } = useTranslation();
   return mutation.isPending ? (
-    <ActivityIndicator />
+    <ActivityIndicator color={lightColors.primary} />
   ) : mutation.isError ? (
     <AppText accessibilityLiveRegion="polite" tone="error">
       {t('planner.failed')}

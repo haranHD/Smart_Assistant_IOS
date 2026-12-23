@@ -7,6 +7,8 @@ export const insert = (previous: string, text: string) =>
   [previous.trimEnd(), text.trim()].filter(Boolean).join(' ');
 export type Voice = { language: string; identifier: string; name: string; quality?: string };
 export type Preferences = {
+  bulbul?: 'local' | 'simran' | 'narrator';
+  announce?: boolean;
   input: SpeechLanguage;
   output: 'en' | 'ta';
   englishReplay?: boolean;

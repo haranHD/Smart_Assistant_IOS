@@ -1,3 +1,4 @@
+import { useProtectedVisible } from '@/features/lifecycle/visibility';
 import { ModalSafeArea } from '@/components/layout/ModalSafeArea';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { glass } from '@/theme/glass';
@@ -24,7 +25,7 @@ export function AppModal({ visible, title, onClose, children }: AppModalProps) {
 
   return (
     <Modal
-      visible={visible}
+      visible={useProtectedVisible() && visible}
       transparent
       animationType={reduce ? 'none' : 'fade'}
       onRequestClose={onClose}

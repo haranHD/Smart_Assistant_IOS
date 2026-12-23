@@ -7,7 +7,7 @@ import { mapOccurrence } from './mapper';
 export async function todo(q: Query) {
   return db.$transaction((tx) => todoPage(tx, q));
 }
-export async function todoPage(tx: Prisma.TransactionClient, q: Query) {
+export async function todoPage(tx: Prisma.TransactionClient, q: Query, includeProgress = true) {
   const pattern = '%' + (q.view ? literalSearch(q.search) : q.search) + '%';
   const match = !q.search
     ? Prisma.empty
@@ -22,7 +22,7 @@ export async function todoPage(tx: Prisma.TransactionClient, q: Query) {
   const rules = await tx.recurringTask.findMany({
     where: {
       ...scope,
-      id: q.view && q.search ? undefined : { in: [...ids] },
+      id: includeProgress && q.view && q.search ? undefined : { in: [...ids] },
       deletedAt: null,
       isPaused: false,
     },
@@ -86,6 +86,7 @@ export async function todoPage(tx: Prisma.TransactionClient, q: Query) {
     .map((k) => (k.recurring ? byOccurrence : byTask).get(k.id))
     .filter((item) => item !== undefined);
   if (!q.view) return items;
+  if (!includeProgress) return { items, hasMore: keys.length > q.limit };
   const counts = await tx.task.groupBy({ by: ['status'], where: scope, _count: true });
   for (const count of counts) {
     total += count._count;

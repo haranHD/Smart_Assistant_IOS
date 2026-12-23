@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { getPrismaClient } from '../../database/prisma';
 import type { Query } from './schema';
-export const db = getPrismaClient();
+export const db: ReturnType<typeof getPrismaClient> = getPrismaClient();
 export const authenticatedUser = new AsyncLocalStorage<string>();
 export const scope = {
   get ownerId() {

@@ -1,8 +1,13 @@
-# Local speech recognition
+# Speech recognition
+
+For optional Bulbul output, see [Phase 3 configuration and samples](PHASE3.md).
+
+Faster-Whisper is the default. See [Phase 2](PHASE2.md) for optional
+Sarvam cloud processing, privacy controls, limits and synthetic results.
 
 ## Optional multilingual and preview voice models
 
-Run these commands in the speech-engine directory to reproduce the local evaluation. The downloads fetch model files and a separate Piper runtime. The application uses local inference only.
+Run these commands in the speech-engine directory to reproduce the local evaluation. The downloads fetch model files and a separate Piper runtime.
 
 ```powershell
 .venv\Scripts\python -c "from faster_whisper.utils import download_model; download_model('large-v3-turbo',output_dir='models/turbo')"
@@ -21,14 +26,14 @@ For a new To-Do, end the sentence with “save” or “சேமி”. A stand
 
 ## Baseline setup
 
-Use multilingual Systran/faster-whisper-small from Hugging Face. Budget roughly 500 MB for model weights, 1 GB of free cache space and several GB for Python dependencies and runtime. Initial loading may take seconds to minutes plus download time, depending on CPU, disk and network. One model stays resident. Run one worker. No database access or cloud transcription.
+Use multilingual Systran/faster-whisper-small from Hugging Face. Budget roughly 500 MB for model weights, 1 GB of free cache space and several GB for Python dependencies and runtime. Initial loading may take seconds to minutes plus download time, depending on CPU, disk and network. One model stays resident. Run one worker. No database access.
 
 From this directory in Windows PowerShell use
 
 ```powershell
 py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
-Copy-Item .env.example .env
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 .venv\Scripts\python -c "from faster_whisper import WhisperModel; WhisperModel('small',device='cpu',compute_type='int8',download_root='models')"
 .venv\Scripts\python -m app.main
 .venv\Scripts\python -m pytest

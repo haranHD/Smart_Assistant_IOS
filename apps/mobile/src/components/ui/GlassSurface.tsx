@@ -110,7 +110,7 @@ export function GlassSurface({
 const styles = StyleSheet.create({
   surface: {
     ...Platform.select<ViewStyle>({
-      ios: { boxShadow: '0px 3px 12px rgba(37,60,80,0.065)' },
+      ios: { boxShadow: '0px 3px 12px ' + glass.cardShadow },
       default: glass.shadow,
     }),
     borderWidth: 1,

@@ -11,15 +11,15 @@ export function isolated() {
   if (url.hostname !== '127.0.0.1' || url.pathname !== '/sna_auth_test' || url.search)
     throw Error('Requires isolated test database');
 }
-export async function bearer() {
+export async function bearer(account = ownerId) {
   isolated();
-  const identity = { id: ownerId, issuer: 'fixture', subject: ownerId, audience: 'fixture' };
-  await db.identity.upsert({ where: { id: ownerId }, create: identity, update: {} });
-  const { session } = await db.$transaction((tx) => openSession(tx, ownerId, 'ios'));
+  const identity = { id: account, issuer: 'fixture', subject: account, audience: 'fixture' };
+  await db.identity.upsert({ where: { id: account }, create: identity, update: {} });
+  const { session } = await db.$transaction((tx) => openSession(tx, account, 'ios'));
   return (
     'Bearer ' +
     (await new SignJWT({ sid: session.id })
-      .setSubject(ownerId)
+      .setSubject(account)
       .setIssuer('smart-note-api')
       .setAudience('smart-note-client')
       .setProtectedHeader({ typ: 'at+jwt', alg: 'HS256' })

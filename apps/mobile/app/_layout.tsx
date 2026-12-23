@@ -9,15 +9,13 @@ import { useTranslation } from 'react-i18next';
 import { AppProviders } from '@/providers/AppProviders';
 import { useAppTheme } from '@/theme';
 
+SplashScreen.setOptions({ fade: true, duration: 200 });
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 function RootNavigator() {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
 
-  useEffect(() => {
-    void SplashScreen.hideAsync().catch(() => undefined);
-  }, []);
   return (
     <Stack
       screenOptions={{

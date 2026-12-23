@@ -37,7 +37,7 @@ export function AppButton({
     variant === 'primary' || variant === 'danger'
       ? colors.white
       : variant === 'ghost'
-        ? colors.accent
+        ? colors.primaryPressed
         : colors.textPrimary;
 
   return (

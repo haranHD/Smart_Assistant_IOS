@@ -1,12 +1,13 @@
+import { Skeleton } from '../../lifecycle/States';
 import { preview } from '@/config/preview';
 import { changePin } from '@/services/api/session';
 import { vault } from '@/features/security/vault';
 import { Alert } from 'react-native';
 import { logout } from '@/services/api/client';
-import { VoiceSettings } from '../../voice-assistant/VoiceSettings';
 import { useRouter } from 'expo-router';
 import {
   Languages,
+  AudioLines,
   Bell,
   SquareCheck,
   ShieldCheck,
@@ -32,6 +33,12 @@ export function SettingsScreen() {
     prefs = usePreferences(),
     photo = usePhoto();
   const a = (k: string) => t('account.' + k);
+  if (profile.isPending && prefs.isPending)
+    return (
+      <Page title="settings">
+        <Skeleton kind="settings" />
+      </Page>
+    );
   return (
     <Page title="settings">
       <Loading query={profile} />
@@ -67,8 +74,12 @@ export function SettingsScreen() {
           label={a('tasks')}
           onPress={() => router.navigate('/settings/tasks')}
         />
+        <Row
+          icon={AudioLines}
+          label={t('voice.modalTitle')}
+          onPress={() => router.navigate('/settings/voice')}
+        />
       </Group>
-      <VoiceSettings />
       <Loading query={prefs} />
       <Group label={a('security')}>
         <Row

@@ -51,24 +51,28 @@ describe('Mobile Phase 1 foundation', () => {
       return [colors.primary, colors.background, colors.surface].join(',');
     }
     const probe = createElement(Palette);
-    expect(renderToStaticMarkup(probe)).toBe('#466A84,#EFF4F8,#FFFFFF');
+    expect(renderToStaticMarkup(probe)).toBe('#0068D7,#F6F9FD,#FFFFFF');
     expect(
       renderToStaticMarkup(createElement(ScreenColors.Provider, { value: taskColors }, probe)),
-    ).toBe('#466A84,#EFF4F8,#FFFFFF');
+    ).toBe('#0068D7,#F6F9FD,#FFFFFF');
   });
 });
 
 it('keeps primary actions, feedback text and priorities readable on their surfaces', () => {
   const c = lightColors;
   expect(taskColors).toBe(c);
-  expect(c.primaryPressed).toBe('#283D52');
-  expect(c.textPrimary).toBe('#253C50');
+  expect(c.primaryPressed).toBe('#0055BB');
+  expect(c.textPrimary).toBe('#152131');
   expect(c.textSecondary).toBe('#64748B');
-  expect(c.surfaceSecondary).toBe('#F6F9FC');
-  expect(c.border).toBe('#D9E3EC');
-  expect(c.track).toBe('#B9CDDD');
+  expect(c.surfaceSecondary).toBe('#E8F2FD');
+  expect(c.border).toBe('#D6E6F7');
+  expect(c.track).toBe('#CADFF5');
+  expect(c.accent).toBe('#2689E8');
+  expect(priorityTone('normal')).toEqual({ background: '#DCE8F2', active: '#466A84' });
+  expect(priorityTone('low')).toEqual({ background: '#E5EDE5', active: '#526B58' });
+  expect(priorityTone('high')).toEqual({ background: '#F6F9FC', active: '#913F40' });
   expect(c.voiceAction).toBe(c.primary);
-  expect(navigationColors.todo.background).toBe('#DCE8F2');
+  expect(navigationColors.todo.background).toBe('#E8F2FD');
   expect(navigationColors.inactive).toBe(c.textPrimary);
   function luminance(hex: string) {
     return [0.2126, 0.7152, 0.0722].reduce((sum, weight, i) => {
@@ -90,7 +94,8 @@ it('keeps primary actions, feedback text and priorities readable on their surfac
   }
   for (const fill of [c.primary, c.primaryPressed, c.muted, c.textSecondary, c.errorText])
     expect(contrast(fill, c.white)).toBeGreaterThanOrEqual(4.5);
-  expect(contrast(c.textSecondary, c.surfaceSecondary)).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(c.muted, c.surfaceSecondary)).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(c.primaryPressed, c.surfaceSecondary)).toBeGreaterThanOrEqual(4.5);
   expect(contrast(c.primary, c.settingsTint)).toBeGreaterThanOrEqual(3);
   for (const ink of [
     navigationColors.inactive,

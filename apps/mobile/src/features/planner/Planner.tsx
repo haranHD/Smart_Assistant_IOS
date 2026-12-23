@@ -1,3 +1,13 @@
+import { switchTrack } from '@/theme/colors';
+import {
+  Empty,
+  OfflineBanner,
+  PermissionSettings,
+  RequestFailure,
+  Skeleton,
+} from '../lifecycle/States';
+import { failureKind } from '../lifecycle/policy';
+import { useProtectedVisible } from '../lifecycle/visibility';
 import { useSavePopup } from '@/components/ui/SavePopup';
 import Animated, {
   useAnimatedScrollHandler,
@@ -9,6 +19,7 @@ import { QuickAdd, TaskNavigation } from '../tasks/TaskChrome';
 import { TaskRows } from '../tasks/TaskRows';
 import { ApiClientError } from '@/services/api/client';
 import { VoiceSheet } from '../voice-assistant/VoiceSheet';
+import { useAnnouncement } from '../voice-assistant/useAnnouncement';
 import { voiceTask } from '../voice-assistant/task';
 import { VoiceActionButton, voiceActionClearance } from '@/components/ui/VoiceActionButton';
 import { insert } from '../voice-assistant/logic';
@@ -28,7 +39,6 @@ import {
   type ScrollView,
   RefreshControl,
   Pressable,
-  ActivityIndicator,
   Platform,
   Switch,
 } from 'react-native';
@@ -54,7 +64,11 @@ export function Planner({ kind }: { kind: Kind }) {
   const { width, height, fontScale } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
 
+  const visible = useProtectedVisible();
   const todo = kind === 'todo';
+  // On short screens, keep the scrolling controls above the floating microphone.
+  const micSpace = height / fontScale < 700 ? voiceActionClearance : 0;
+  const scrollClearance = voiceActionClearance - micSpace;
   const offset = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((event) => {
     offset.value = event.contentOffset.y;
@@ -68,6 +82,7 @@ export function Planner({ kind }: { kind: Kind }) {
   const client = useQueryClient();
   const save = useSave();
   const [voice, setVoice] = useState(false);
+  const announcement = useAnnouncement();
   const [editing, setEditing] = useState<Item | null>();
   const linking = kind === 'reminder' && editing !== undefined;
   const normal = useList('tasks', linking);
@@ -110,7 +125,7 @@ export function Planner({ kind }: { kind: Kind }) {
   const page = useList(kind === 'todo' ? 'todo' : path, true, {
     search: term,
     filter,
-    sort: kind === 'todo' ? prefs?.taskSort : undefined,
+    sort: kind === 'todo' ? (prefs?.taskSort ?? 'newest') : undefined,
   });
   const { query } = page;
   const { refetch } = query;
@@ -297,6 +312,7 @@ export function Planner({ kind }: { kind: Kind }) {
     setMessage('');
     try {
       await save.mutateAsync({ method, path: url, data });
+      if (method === 'post' && url === path) void announcement.announce(kind, data).catch(() => {});
       if (method === 'post' && todo && voice) setVoice(false);
       if (isTask && method === 'post') {
         setFilter('all');
@@ -318,7 +334,7 @@ export function Planner({ kind }: { kind: Kind }) {
     } catch (error) {
       const status = error instanceof ApiClientError ? error.statusCode : undefined;
       if (status === 404 || status === 409) void refetch();
-      setMessage(failureMessage(status));
+      setMessage(failureKind(error) === 'timeout' ? 'saveTimeout' : failureMessage(status));
       lock.current = false;
       return false;
     }
@@ -414,20 +430,16 @@ export function Planner({ kind }: { kind: Kind }) {
   const assistant = voice ? (
     <VoiceSheet
       task={isTask}
-      saveTask={
-        todo &&
-        (editing === undefined ||
-          (editing === null && !getValues('title').trim() && !getValues('description').trim()))
-          ? (title, description) =>
-              createTodo({
-                ...initial(),
-                title,
-                description,
-                priority:
-                  editing === null ? getValues('priority') : (prefs?.defaultPriority ?? 'normal'),
-              })
-          : undefined
-      }
+      globalCommand={editing === undefined}
+      refresh={async () => {
+        await client.invalidateQueries({ queryKey: ['planner'] });
+        if (alerts && Platform.OS === 'ios')
+          setNotice(
+            await list('reminders', client)
+              .then((rows) => reconcile(rows))
+              .catch(() => 'scheduleFailed'),
+          );
+      }}
       close={() => setVoice(false)}
       apply={(field, text) => {
         if (lock.current) return;
@@ -444,7 +456,11 @@ export function Planner({ kind }: { kind: Kind }) {
   const feedback =
     message && message !== 'descriptionLimit' ? (
       <AppText accessibilityLiveRegion="polite" tone="error">
-        {message === 'saveFirst' ? t('screens.todo.saveFirst') : tr(message)}
+        {message === 'saveTimeout'
+          ? t('lifecycle.saveTimeout')
+          : message === 'saveFirst'
+            ? t('screens.todo.saveFirst')
+            : tr(message)}
       </AppText>
     ) : null;
   return (
@@ -460,17 +476,18 @@ export function Planner({ kind }: { kind: Kind }) {
           contentInsetAdjustmentBehavior="never"
           automaticallyAdjustContentInsets={false}
           automaticallyAdjustsScrollIndicatorInsets={false}
-          scrollIndicatorInsets={{ bottom: voiceActionClearance }}
+          scrollIndicatorInsets={{ bottom: scrollClearance }}
           keyboardShouldPersistTaps="handled"
           refreshControl={
             <RefreshControl
+              tintColor={lightColors.primary}
               refreshing={query.isRefetching}
               onRefresh={() => void query.refetch()}
             />
           }
           contentContainerStyle={{
             gap: spacing.md,
-            paddingBottom: voiceActionClearance,
+            paddingBottom: scrollClearance,
           }}
         >
           {kind === 'todo' ? (
@@ -538,6 +555,7 @@ export function Planner({ kind }: { kind: Kind }) {
               {tr(notice)}
             </AppText>
           ) : null}
+          {notice === 'denied' && <PermissionSettings feature="notifications" />}
           {kind === 'reminder' && alerts && query.data ? (
             <AppButton
               variant="ghost"
@@ -553,16 +571,24 @@ export function Planner({ kind }: { kind: Kind }) {
               }
             />
           ) : null}
+          {query.isError && (
+            <RequestFailure error={query.error} retry={query.refetch} busy={query.isFetching} />
+          )}
           {query.isPending ? (
-            <ActivityIndicator />
-          ) : query.isError ? (
-            <AppButton title={tr('retry')} onPress={() => void query.refetch()} />
-          ) : !rows?.length ? (
-            <AppCard>
-              <AppText>
-                {search || filter !== 'all' ? tr('none') : t('screens.' + kind + '.emptyTitle')}
-              </AppText>
-            </AppCard>
+            <Skeleton kind={kind} />
+          ) : !query.data ? null : !rows.length ? (
+            <Empty
+              kind={kind}
+              filtered={!!term || filter !== 'all'}
+              action={() => {
+                if (term || filter !== 'all') {
+                  setSearch('');
+                  setTerm('');
+                  setFilter('all');
+                  page.setPage(0);
+                } else open(null);
+              }}
+            />
           ) : todo ? (
             <TaskRows
               rows={rows}
@@ -639,6 +665,7 @@ export function Planner({ kind }: { kind: Kind }) {
                     </Pressable>
                     {!row.continuous && (
                       <Switch
+                        trackColor={switchTrack}
                         accessibilityLabel={row.title + ' ' + tr(action.label)}
                         value={action.active}
                         disabled={save.isPending}
@@ -652,16 +679,20 @@ export function Planner({ kind }: { kind: Kind }) {
           )}
           {pager(page)}
         </Animated.ScrollView>
+        {micSpace > 0 && <View pointerEvents="none" style={{ height: micSpace }} />}
         {todo && <TaskNavigation offset={offset} settings={() => router.navigate('/settings')} />}
         {/* The navigator already excludes the tab bar and bottom inset from this scene. */}
         <VoiceActionButton
           accessibilityLabel={t('voice.buttonLabel')}
-          onPress={() => setVoice(true)}
+          onPress={() => {
+            announcement.stop();
+            setVoice(true);
+          }}
         />
         {editing === undefined && popup}
         {editing === undefined && assistant}
         <Modal
-          visible={editing !== undefined}
+          visible={visible && editing !== undefined}
           animationType={reduceMotion ? 'none' : 'slide'}
           presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : 'fullScreen'}
           allowSwipeDismissal={
@@ -671,6 +702,7 @@ export function Planner({ kind }: { kind: Kind }) {
         >
           <ModalSafeArea>
             <ScreenContainer form>
+              <OfflineBanner />
               <View style={{ flexGrow: 1, gap: spacing.lg }}>
                 {isTask && (
                   <View
@@ -843,7 +875,10 @@ export function Planner({ kind }: { kind: Kind }) {
                         accessibilityLabel={t('voice.buttonLabel')}
                         disabled={save.isPending}
                         onPress={() => {
-                          if (!lock.current) setVoice(true);
+                          if (!lock.current) {
+                            announcement.stop();
+                            setVoice(true);
+                          }
                         }}
                       />
                       <AppButton title={tr('save')} loading={save.isPending} onPress={submit} />

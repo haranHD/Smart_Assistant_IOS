@@ -120,3 +120,34 @@ it('fails closed when storage is unavailable', async () => {
   recover();
   expect(current()).toBeUndefined();
 });
+it('keeps startup gated through a slow first secure storage read', async () => {
+  let release!: () => void;
+  f.vault.status.mockReturnValueOnce(
+    new Promise<void>((resolve) => {
+      release = resolve;
+    }),
+  );
+  const task = boot();
+  expect(useSession.getState().step).toBe('boot');
+  expect(current()).toBeUndefined();
+  release();
+  await task;
+  expect(useSession.getState().step).toBe('login');
+});
+it('gates simultaneous refreshes until recovery or reauthentication', async () => {
+  const s = session();
+  useSession.setState({ current: s, step: 'ready' });
+  f.post.mockRejectedValueOnce({ response: { status: 503 } });
+  const request = renew(s);
+  expect(renew(s)).toBe(request);
+  expect(useSession.getState().validation).toBe('pending');
+  await expect(request).rejects.toThrow();
+  expect(useSession.getState().validation).toBe('failed');
+  f.post.mockResolvedValueOnce({ data: s });
+  await renew(s);
+  expect(useSession.getState().validation).toBeUndefined();
+  f.post.mockRejectedValueOnce({ response: { status: 401 } });
+  await expect(renew(s)).rejects.toThrow();
+  expect(useSession.getState().step).toBe('recover');
+  expect(current()).toBeUndefined();
+});

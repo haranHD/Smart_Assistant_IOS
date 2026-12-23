@@ -53,13 +53,13 @@ export function TaskNavigation({
           <FrostedLayer kind="header" radius={0} />
           <AppText
             variant="taskTitle"
-            numberOfLines={1}
+            numberOfLines={2}
             adjustsFontSizeToFit
             minimumFontScale={0.72}
             maxFontSizeMultiplier={1.5}
             style={styles.compact}
           >
-            {t('screens.todo.title')}
+            {t('app.name')}
           </AppText>
         </View>
       </Animated.View>
@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
   },
-  compact: { maxWidth: '100%', textAlign: 'center' },
+  compact: { maxWidth: '100%', textAlign: 'center', fontSize: 15, lineHeight: 21 },
   target: { width: 44, height: 44, justifyContent: 'center', alignItems: 'center' },
   pressed: { opacity: 0.65 },
   quick: { flexDirection: 'row', alignItems: 'center', gap: 8 },

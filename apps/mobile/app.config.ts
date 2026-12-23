@@ -1,7 +1,12 @@
+import azure from './src/theme/azure.json';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 export default ({ config }: ConfigContext): ExpoConfig => {
   const appEnv = process.env.EXPO_PUBLIC_APP_ENV ?? 'development';
+  // Metro's development SSR graph can lose route module IDs after a refresh.
+  // Serve the client shell during expo start and keep static exports intact.
+  const devServer = process.argv.includes('start');
+  if (devServer) process.env.EXPO_NO_METRO_LAZY = '1';
 
   return {
     ...config,
@@ -23,7 +28,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     web: {
       bundler: 'metro',
-      output: 'static',
+      output: devServer ? 'single' : 'static',
       favicon: './assets/images/favicon.png',
     },
     plugins: [
@@ -54,9 +59,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       [
         'expo-splash-screen',
         {
-          backgroundColor: '#EFF4F8',
-          image: './assets/images/splash-icon.png',
-          imageWidth: 76,
+          backgroundColor: azure.background,
+          image: './assets/images/startup.png',
+          imageWidth: 240,
         },
       ],
     ],

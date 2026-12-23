@@ -11,5 +11,6 @@ route('get', '/todo', async (req, res) => {
 
 import './notes.service';
 import './reminders.service';
+import '../voice-assistant/execute';
 
 import '../profile/account.routes';
