@@ -66,9 +66,6 @@ export function Planner({ kind }: { kind: Kind }) {
 
   const visible = useProtectedVisible();
   const todo = kind === 'todo';
-  // On short screens, keep the scrolling controls above the floating microphone.
-  const micSpace = height / fontScale < 700 ? voiceActionClearance : 0;
-  const scrollClearance = voiceActionClearance - micSpace;
   const offset = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((event) => {
     offset.value = event.contentOffset.y;
@@ -476,7 +473,6 @@ export function Planner({ kind }: { kind: Kind }) {
           contentInsetAdjustmentBehavior="never"
           automaticallyAdjustContentInsets={false}
           automaticallyAdjustsScrollIndicatorInsets={false}
-          scrollIndicatorInsets={{ bottom: scrollClearance }}
           keyboardShouldPersistTaps="handled"
           refreshControl={
             <RefreshControl
@@ -487,7 +483,7 @@ export function Planner({ kind }: { kind: Kind }) {
           }
           contentContainerStyle={{
             gap: spacing.md,
-            paddingBottom: scrollClearance,
+            paddingBottom: spacing.sm,
             width: '100%',
             maxWidth: 648,
             alignSelf: 'center',
@@ -682,7 +678,8 @@ export function Planner({ kind }: { kind: Kind }) {
           )}
           {pager(page)}
         </Animated.ScrollView>
-        {micSpace > 0 && <View pointerEvents="none" style={{ height: micSpace }} />}
+        {/* Reserve space outside the scroll view so rows never pass under the mic. */}
+        <View pointerEvents="none" style={{ height: voiceActionClearance, flexShrink: 0 }} />
         {todo && <TaskNavigation offset={offset} settings={() => router.navigate('/settings')} />}
         {/* The navigator already excludes the tab bar and bottom inset from this scene. */}
         <VoiceActionButton
