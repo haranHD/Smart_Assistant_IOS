@@ -1,5 +1,5 @@
 import { glass } from '@/theme/glass';
-import { Reflection } from '@/components/ui/GlassSurface';
+import { FrostedLayer, Reflection, useGlass } from '@/components/ui/GlassSurface';
 import { Mic } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { shadows, spacing, useAppTheme } from '@/theme';
@@ -27,12 +27,18 @@ export function VoiceActionButton({
   disabled = false,
 }: VoiceActionButtonProps) {
   const { colors } = useAppTheme();
+  const surface = useGlass();
 
   return (
     <View
       pointerEvents="box-none"
       style={inline ? styles.inline : [styles.overlay, { bottom: bottomOffset + bottomInset }]}
     >
+      {!inline && (
+        <View pointerEvents="none" style={styles.halo}>
+          <FrostedLayer kind="panel" radius={size / 2 + 4} />
+        </View>
+      )}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
@@ -42,7 +48,11 @@ export function VoiceActionButton({
           styles.fab,
           {
             opacity: disabled ? 0.55 : 1,
-            backgroundColor: pressed ? colors.primaryPressed : colors.voiceAction,
+            backgroundColor: pressed
+              ? colors.primaryPressed
+              : inline
+                ? colors.voiceAction
+                : surface.microphone,
           },
         ]}
       >
@@ -62,6 +72,15 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     alignItems: 'center',
+  },
+  halo: {
+    position: 'absolute',
+    top: -4,
+    width: size + 8,
+    height: size + 8,
+    borderRadius: size / 2 + 4,
+    borderWidth: 1,
+    borderColor: glass.rim,
   },
   glint: {
     overflow: 'hidden',

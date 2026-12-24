@@ -483,7 +483,8 @@ export function Planner({ kind }: { kind: Kind }) {
           }
           contentContainerStyle={{
             gap: spacing.md,
-            paddingBottom: spacing.sm,
+            // Allow cards to scroll behind the floating mic and clear it at the end.
+            paddingBottom: voiceActionClearance + spacing.sm,
             width: '100%',
             maxWidth: 648,
             alignSelf: 'center',
@@ -678,8 +679,6 @@ export function Planner({ kind }: { kind: Kind }) {
           )}
           {pager(page)}
         </Animated.ScrollView>
-        {/* Reserve space outside the scroll view so rows never pass under the mic. */}
-        <View pointerEvents="none" style={{ height: voiceActionClearance, flexShrink: 0 }} />
         {todo && <TaskNavigation offset={offset} settings={() => router.navigate('/settings')} />}
         {/* The navigator already excludes the tab bar and bottom inset from this scene. */}
         <VoiceActionButton

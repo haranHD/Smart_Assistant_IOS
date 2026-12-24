@@ -18,6 +18,7 @@ export const glass = {
   edge: tint(lightColors.border, 0.4),
   rim: tint(lightColors.surface, 0.92),
   buttonRim: tint(lightColors.surface, 0.35),
+  microphone: tint(lightColors.voiceAction, 0.88),
   scrim: tint(lightColors.textPrimary, 0.32),
   shadow: {
     shadowColor: lightColors.textPrimary,
@@ -29,6 +30,7 @@ export const glass = {
 };
 
 export const opaque = {
+  microphone: lightColors.voiceAction,
   card: lightColors.surface,
   input: lightColors.surface,
   progress: navigationColors.todo.background,

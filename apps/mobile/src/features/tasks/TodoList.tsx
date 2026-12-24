@@ -183,7 +183,7 @@ export function PlannerFilters({
 }
 const styles = StyleSheet.create({
   fill: { flex: 1, minWidth: 0 },
-  header: { gap: 16 },
+  header: { gap: 10 },
   titleWrap: { minHeight: 44, justifyContent: 'center' },
   large: {
     color: colors.textPrimary,

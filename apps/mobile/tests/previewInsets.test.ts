@@ -10,6 +10,16 @@ it.each([
   expect(previewInsets(true, width, height)).toEqual({ top: 59, bottom: 84 });
 });
 
+it.each([
+  [390, 797],
+  [393, 793],
+  [430, 873],
+  [440, 894],
+])('avoids double spacing in a %i by %i app-only preview', (width, height) => {
+  expect(previewInsets(true, width, height)).toEqual({ top: 0, bottom: 20 });
+  expect(previewInsets(false, width, height)).toBeUndefined();
+});
+
 it('leaves standalone browsers, wide frames and landscape alone', () => {
   expect(previewInsets(false, 390, 844)).toBeUndefined();
   expect(previewInsets(true, 768, 1024)).toBeUndefined();

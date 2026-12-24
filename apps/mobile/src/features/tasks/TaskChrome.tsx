@@ -7,7 +7,7 @@ import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useTranslation } from 'react-i18next';
 import { PlusCircle, Settings, type LucideIcon } from 'lucide-react-native';
 import Animated, { useAnimatedStyle, interpolate, type SharedValue } from 'react-native-reanimated';
-import { lightColors as colors } from '@/theme';
+import { lightColors as colors, spacing } from '@/theme';
 
 export function TaskSymbol({
   name,
@@ -40,6 +40,9 @@ export function TaskNavigation({
   const compact = useAnimatedStyle(() => ({
     opacity: interpolate(offset.value, [8, 46], [0, 1], 'clamp'),
   }));
+  const settingsPosition = useAnimatedStyle(() => ({
+    transform: [{ translateY: interpolate(offset.value, [0, 46], [spacing.md - 2, 0], 'clamp') }],
+  }));
   return (
     <View pointerEvents="box-none" style={styles.nav}>
       <Animated.View
@@ -63,7 +66,7 @@ export function TaskNavigation({
           </AppText>
         </View>
       </Animated.View>
-      <View pointerEvents="box-none" style={styles.navInner}>
+      <Animated.View pointerEvents="box-none" style={[styles.navInner, settingsPosition]}>
         <Pressable
           accessibilityLabel={t('screens.settings.title')}
           accessibilityRole="button"
@@ -72,7 +75,7 @@ export function TaskNavigation({
         >
           <TaskSymbol name="gearshape" fallback={Settings} />
         </Pressable>
-      </View>
+      </Animated.View>
     </View>
   );
 }

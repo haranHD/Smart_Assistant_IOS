@@ -151,7 +151,7 @@ export const OrbitalHaloProgressCard = memo(function OrbitalHaloProgressCard({
   completed,
 }: Counts) {
   const { t } = useTranslation();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const id = 'halo' + useId().replace(/[^a-zA-Z0-9]/g, '');
   const { count, finished, remaining, fraction, state, percent } = taskProgress(total, completed);
   const empty = state === 'empty',
@@ -160,7 +160,12 @@ export const OrbitalHaloProgressCard = memo(function OrbitalHaloProgressCard({
   const moving = motion && !empty;
   const contentWidth = Math.min(width - 32, 648);
   const stackMain = contentWidth / fontScale < 260;
-  const size = Math.min(138, Math.max(96, contentWidth * 0.34), Math.max(88, contentWidth - 180));
+  const compact = width <= 480 && height < 900;
+  const size = Math.min(
+    compact ? 112 : 138,
+    Math.max(96, contentWidth * 0.34),
+    Math.max(88, contentWidth - 180),
+  );
   const stacked = contentWidth / fontScale < 290;
   const fontSize = contentWidth < 330 ? 34 : contentWidth < 360 ? 36 : 42;
   const numberStyle = useTextStyle('progress', '0%');
@@ -229,7 +234,7 @@ export const OrbitalHaloProgressCard = memo(function OrbitalHaloProgressCard({
   const tint = done ? ink.successText : empty ? ink.muted : ink.primaryPressed;
   return (
     <View
-      style={styles.card}
+      style={[styles.card, compact && styles.compactCard]}
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={[title, summary, status, left].join('. ')}
@@ -338,7 +343,7 @@ export const OrbitalHaloProgressCard = memo(function OrbitalHaloProgressCard({
           ))}
         </View>
       </View>
-      <View style={[styles.footer, stacked && styles.stack]}>
+      <View style={[styles.footer, compact && styles.compactFooter, stacked && styles.stack]}>
         <View style={styles.status}>
           <View style={styles.indicator}>
             <Animated.View style={[styles.dot, { backgroundColor: tint }, dot]} />
@@ -365,6 +370,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: ink.border,
   },
+  compactCard: { paddingVertical: 12 },
+  compactFooter: { marginTop: 8, paddingTop: 8 },
   main: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   mainStacked: { flexDirection: 'column', alignItems: 'center', gap: 12 },
   copy: { flex: 1, minWidth: 0, gap: 2 },

@@ -169,31 +169,33 @@ function TaskRow({
             <AppText variant="body" style={[styles.title, done && styles.completed]}>
               {item.title}
             </AppText>
-            {!!item.description && (
-              <AppText variant="metadata" style={styles.meta}>
-                {item.description}
-              </AppText>
-            )}
-            <View style={styles.metaRow}>
-              {flagged && (
-                <TaskSymbol name="flag.fill" fallback={Flag} size={14} color={colors.errorText} />
-              )}
-              <AppText variant="metadata" style={[styles.meta, flagged && styles.high]}>
-                {t('planner.' + (item.priority ?? 'normal'))}
-              </AppText>
-              {recurring && (
-                <TaskSymbol
-                  name="repeat"
-                  fallback={Repeat}
-                  size={15}
-                  color={colors.textSecondary}
-                />
-              )}
-              {done && (
+            <View style={styles.details}>
+              {!!item.description && (
                 <AppText variant="metadata" style={styles.meta}>
-                  {t('planner.completed')}
+                  {item.description}
                 </AppText>
               )}
+              <View style={styles.metaRow}>
+                {flagged && (
+                  <TaskSymbol name="flag.fill" fallback={Flag} size={14} color={colors.errorText} />
+                )}
+                <AppText variant="metadata" style={[styles.meta, flagged && styles.high]}>
+                  {t('planner.' + (item.priority ?? 'normal'))}
+                </AppText>
+                {recurring && (
+                  <TaskSymbol
+                    name="repeat"
+                    fallback={Repeat}
+                    size={15}
+                    color={colors.textSecondary}
+                  />
+                )}
+                {done && (
+                  <AppText variant="metadata" style={styles.meta}>
+                    {t('planner.completed')}
+                  </AppText>
+                )}
+              </View>
             </View>
           </Animated.View>
         </Pressable>
@@ -339,7 +341,20 @@ const styles = StyleSheet.create({
   completed: { textDecorationLine: 'line-through' },
   check: { alignItems: 'center', justifyContent: 'center', width: 44, height: 44, marginTop: 2 },
   meta: { fontSize: 13, lineHeight: 20, color: colors.textSecondary, flexShrink: 1 },
-  metaRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
+  details: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    columnGap: 12,
+    rowGap: 3,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    maxWidth: '100%',
+    gap: 6,
+  },
   high: { color: colors.errorText },
   pressed: { opacity: 0.65 },
   actions: { flexDirection: 'row' },
